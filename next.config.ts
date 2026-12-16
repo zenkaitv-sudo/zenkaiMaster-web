@@ -1,9 +1,22 @@
 import type { NextConfig } from "next";
 
-// next.js configuration keeping image optimization enabled for local store and studio assets
+// next.js configuration serving pre-optimized webp assets directly with long-term immutable caching
 const nextConfig: NextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
+    unoptimized: true,
+  },
+  async headers() {
+    return [
+      {
+        source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
   },
 };
 

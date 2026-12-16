@@ -410,7 +410,7 @@ export function StackOrStopStage() {
       <div className="mb-4 overflow-hidden rounded-[2px] bg-[#070B24]">
         <div className="relative h-24 w-full sm:h-28">
           <Image
-            src="/images/stack-or-stop/feature_graphic_1024x500.png"
+            src="/images/stack-or-stop/feature_graphic_1024x500.webp"
             alt="Stack or Stop Midnight skyline promotional illustration"
             fill
             sizes="(max-width: 1024px) 90vw, 50vw"

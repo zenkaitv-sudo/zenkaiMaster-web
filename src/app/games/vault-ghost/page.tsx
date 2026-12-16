@@ -53,7 +53,7 @@ export default function VaultGhostPage() {
             <div className="lg:col-span-6">
               <div className="flex items-center gap-5">
                 <Image
-                  src="/images/vault-ghost/app_icon_512.png"
+                  src="/images/vault-ghost/app_icon_512.webp"
                   alt="Vault Ghost application icon"
                   width={88}
                   height={88}
@@ -111,7 +111,7 @@ export default function VaultGhostPage() {
               <ScrollPrintParallax fromY={-10} toY={14}>
                 <figure className="hero-shutter overflow-hidden rounded-[2px] bg-[#0B0F17]">
                   <Image
-                    src="/images/vault-ghost/feature_graphic_1024x500.png"
+                    src="/images/vault-ghost/feature_graphic_1024x500.webp"
                     alt="Vault Ghost promotional graphic featuring Nyx and armored Warden with flashlight beam"
                     width={1024}
                     height={500}

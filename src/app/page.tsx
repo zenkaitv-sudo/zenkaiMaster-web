@@ -29,7 +29,7 @@ export default function HomePage() {
           >
             <div className="hero-shutter relative h-[clamp(620px,84svh,820px)] w-full">
               <Image
-                src="/images/studio/dark-game-stage.png"
+                src="/images/studio/dark-game-stage.webp"
                 alt="Isometric dark vault corridor illuminated by amber and cyan security cones"
                 fill
                 priority
@@ -102,10 +102,10 @@ export default function HomePage() {
           <div className="lg:col-span-5 lg:col-start-8">
             <figure className="hero-shutter mb-6 overflow-hidden rounded-[2px] bg-[var(--surface)] lg:hidden">
               <Image
-                src="/images/studio/dark-game-stage.png"
+                src="/images/studio/dark-game-stage.webp"
                 alt="Isometric dark vault corridor illuminated by amber and cyan security cones"
-                width={1376}
-                height={768}
+                width={1344}
+                height={756}
                 priority
                 sizes="92vw"
                 className="h-auto w-full object-cover"
@@ -119,7 +119,7 @@ export default function HomePage() {
               >
                 <div className="overflow-hidden rounded-[2px] bg-[#070A10]">
                   <Image
-                    src="/images/vault-ghost/feature_graphic_1024x500.png"
+                    src="/images/vault-ghost/feature_graphic_1024x500.webp"
                     alt="Vault Ghost artwork featuring Nyx and armored Warden"
                     width={1024}
                     height={500}
@@ -132,7 +132,7 @@ export default function HomePage() {
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5">
                     <Image
-                      src="/images/vault-ghost/app_icon_512.png"
+                      src="/images/vault-ghost/app_icon_512.webp"
                       alt="Vault Ghost icon"
                       width={48}
                       height={48}
@@ -217,10 +217,10 @@ export default function HomePage() {
             <ScrollPrintParallax fromY={-14} toY={20} className="mt-8">
               <ScrollPrintShutter className="overflow-hidden rounded-[2px] bg-[var(--bg)]">
                 <Image
-                  src="/images/studio/dark-mobile-craft.png"
+                  src="/images/studio/dark-mobile-craft.webp"
                   alt="Matte black Android handset, compact mobile controller grip, etched maze tiles, and crimson seal on dark slate"
-                  width={1376}
-                  height={768}
+                  width={1200}
+                  height={675}
                   sizes="(max-width: 1024px) 92vw, 48vw"
                   className="h-auto w-full object-cover"
                 />
@@ -283,7 +283,7 @@ export default function HomePage() {
             <EditorialRevealRow className="lg:col-span-4">
               <div className="mb-5 flex items-center gap-4">
                 <Image
-                  src="/images/studio/zenkaimaster-logo.png"
+                  src="/images/studio/zenkaimaster-logo.webp"
                   alt="Zenkaimaster geometric studio emblem"
                   width={72}
                   height={72}

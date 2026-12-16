@@ -68,7 +68,7 @@ export function MangaReaderStage() {
       <div className="mb-4 overflow-hidden rounded-[2px] bg-[#090B10]">
         <div className="relative h-24 w-full sm:h-28">
           <Image
-            src="/images/manga/feature_graphic_1024x500.png"
+            src="/images/manga/feature_graphic_1024x500.webp"
             alt="Zen Manga promotional header graphic"
             fill
             sizes="(max-width: 1024px) 90vw, 50vw"

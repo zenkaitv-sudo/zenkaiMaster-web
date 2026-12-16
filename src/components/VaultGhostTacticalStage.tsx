@@ -949,7 +949,7 @@ export function VaultGhostTacticalStage() {
       <div className="mb-4 overflow-hidden rounded-[2px] bg-[#070B12]">
         <div className="relative h-24 w-full sm:h-28">
           <Image
-            src="/images/vault-ghost/hero_duel.jpg"
+            src="/images/vault-ghost/hero_duel.webp"
             alt="Nyx in midnight cloak and cyan goggles facing an armored Warden patrol"
             fill
             sizes="(max-width: 1024px) 90vw, 50vw"

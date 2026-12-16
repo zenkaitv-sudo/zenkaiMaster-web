@@ -137,7 +137,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: url("/images/studio/washi-grain.png");
+  background-image: url("/images/studio/washi-grain.webp");
   background-size: 420px 420px;
   background-repeat: repeat;
   filter: invert(1);
