@@ -41,5 +41,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local design workflow artifacts
+# local design workflow and store upload artifacts
 /.taste-skill/
+/store-assets/
