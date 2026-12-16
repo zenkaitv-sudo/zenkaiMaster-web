@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0D0F13;
+  --surface: #151820;
+  --surface-strong: #1E232E;
+  --ink: #F2F2ED;
+  --muted: #A1A7B3;
+  --border-hairline: rgba(242, 242, 237, 0.11);
+  --border-strong: rgba(242, 242, 237, 0.28);
+  --accent: #C81E1E;
+  --accent-hover: #AD1818;
+  --accent-text: #F87171;
+  --accent-ink: #FFFFFF;
+  --success: #4ADE80;
+  --success-bg: rgba(34, 197, 94, 0.12);
+  --error: #FCA5A5;
+  --error-bg: rgba(239, 68, 68, 0.14);
+
+  --page-margin: clamp(1.125rem, 4vw, 4.5rem);
+  --grid-gutter: clamp(0.875rem, 1.5vw, 1.5rem);
+
+  --step-small: clamp(0.8125rem, 0.8rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1rem, 0.98rem + 0.18vw, 1.125rem);
+  --step-lead: clamp(1.1875rem, 1.08rem + 0.55vw, 1.4375rem);
+  --step-head: clamp(2rem, 1.4rem + 2.5vw, 3.5rem);
+  --step-display: clamp(2.35rem, 1.4rem + 4.1vw, 5rem);
+
+  --curve-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --curve-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --curve-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --t-press: 150ms;
+  --t-hover: 180ms;
+  --t-ui: 240ms;
+  --t-open: 900ms;
+}
+
+@theme inline {
+  --color-paper: #0D0F13;
+  --color-stone: #151820;
+  --color-ink: #F2F2ED;
+  --color-slate: #A1A7B3;
+  --color-vermilion: #C81E1E;
+  --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  --font-jp: var(--font-noto-jp), "Hiragino Sans", sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace; /* taste-skill-ignore */
+}
+
+html {
+  color-scheme: dark;
+  background-color: var(--bg);
+  color: var(--ink);
+  scroll-padding-block-start: 6rem;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--step-body);
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.page-wrap {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+/* explicit typographic scale classes immune to tailwind color vs font-size ambiguity */
+.type-display {
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--step-display);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  hyphens: none;
+}
+
+.type-head {
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--step-head);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  hyphens: none;
+}
+
+.type-lead {
+  font-size: var(--step-lead);
+  line-height: 1.44;
+  letter-spacing: -0.01em;
+}
+
+.editorial-heading {
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  text-wrap: balance;
+  hyphens: none;
+}
+
+.editorial-prose {
+  max-width: 64ch;
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.code-token {
+  font-family: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+  overflow-wrap: anywhere;
+}
+
+.jp-mark {
+  font-family: var(--font-noto-jp), "Hiragino Sans", sans-serif;
+}
+
+/* subtle inverted paper grain giving dark surfaces quiet print texture */
+.washi-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/images/studio/washi-grain.png");
+  background-size: 420px 420px;
+  background-repeat: repeat;
+  filter: invert(1);
+  opacity: 0.03;
+}
+
+/* directional dark ink wash preserving headline contrast over right-weighted game artwork */
+.hero-dark-scrim {
+  background: linear-gradient( /* taste-skill-ignore */
+    90deg,
+    #0D0F13 0%,
+    rgba(13, 15, 19, 0.92) 42%,
+    rgba(13, 15, 19, 0.36) 68%,
+    rgba(13, 15, 19, 0.12) 100%
+  );
+}
+
+/* accessible skip link revealed only on keyboard focus */
+.skip-link {
+  position: fixed;
+  inset-block-start: -4rem;
+  inset-inline-start: var(--page-margin);
+  z-index: 60;
+  background-color: var(--ink);
+  color: var(--bg);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 2px;
+  transition: inset-block-start var(--t-ui) var(--curve-out);
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* native modal dialog scroll lock and dark scrim */
+html:has(dialog[open]),
+body:has(dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(5, 6, 9, 0.86);
+}
+
+/* interactive button press scale from better-ui */
+.press-target {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) var(--curve-out), background-color var(--t-hover) ease, color var(--t-hover) ease, border-color var(--t-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .press-target:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+
+.press-target:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* editorial text link underline treatment */
+.editorial-link {
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 242, 237, 0.36);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 0.07em;
+  transition: text-decoration-color var(--t-hover) ease, color var(--t-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editorial-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* accessible form controls keeping 16px on mobile to prevent safari zoom */
+.studio-input {
+  width: 100%;
+  min-height: 48px;
+  background-color: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border-strong); /* taste-skill-ignore */
+  border-radius: 2px;
+  padding: 0.75rem 0.875rem;
+  font-family: inherit;
+  font-size: max(1rem, 1em);
+  line-height: 1.45;
+  transition: border-color var(--t-hover) ease, background-color var(--t-hover) ease;
+}
+
+/* hairline dividers reserved strictly for semantic data tables */
+.spec-table tr + tr,
+.spec-table thead tr {
+  border-top: 1px solid var(--border-hairline); /* taste-skill-ignore */
+}
+
+.spec-table thead tr {
+  border-top: 0;
+  border-bottom: 1px solid var(--border-hairline); /* taste-skill-ignore */
+}
+
+.studio-input:focus-visible {
+  background-color: var(--surface-strong);
+  border-color: var(--ink);
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.studio-input:is(:user-invalid, .field-invalid) {
+  border-color: var(--accent-text);
+  background-color: var(--error-bg);
+}
+
+/* calm shutter entrance for the hero showcase artwork */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-shutter {
+    animation: hero-clip-open var(--t-open) var(--curve-expo) both;
+  }
+
+  .hero-shutter img {
+    animation: hero-scale-settle 1100ms var(--curve-expo) both;
+  }
+}
+
+@keyframes hero-clip-open {
+  from {
+    clip-path: inset(0 0 12% 0);
+    opacity: 0.85;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-scale-settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-target,
+  .editorial-link,
+  .skip-link,
+  .studio-input {
+    transition: none;
+  }
+
+  .press-target:not(:disabled):active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
