@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { z } from "zod";
 import { AlertCircle, Check, Copy, Mail } from "lucide-react";
+import { RollLabel } from "@/components/ui";
 import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
 
@@ -207,15 +208,12 @@ export function SupportForm() {
   };
 
   return (
-    <div className="bg-[var(--surface)] p-6 sm:p-8">
+    <div>
       <form noValidate onSubmit={handleSubmit} aria-labelledby="support-form-heading">
-        <h2
-          id="support-form-heading"
-          className="editorial-heading text-2xl font-semibold tracking-[-0.02em] text-[var(--ink)]"
-        >
-          Send a support report
+        <h2 id="support-form-heading" className="type-h3 text-[var(--ink)]">
+          Send a report
         </h2>
-        <p className="mt-2 text-[15px] text-[var(--muted)]">
+        <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted)]">
           Reports are validated locally in your browser and formatted for direct
           email to{" "}
           <code className="code-token text-[14px] text-[var(--ink)]">
@@ -224,9 +222,9 @@ export function SupportForm() {
           .
         </p>
 
-        <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="support-name" className="text-[15px] font-semibold text-[var(--ink)]">
+            <label htmlFor="support-name" className="text-[13px] font-medium text-[var(--muted)]">
               Your name <span className="text-[var(--accent-text)]" aria-hidden="true">*</span>
             </label>
             <input
@@ -255,7 +253,7 @@ export function SupportForm() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="support-email" className="text-[15px] font-semibold text-[var(--ink)]">
+            <label htmlFor="support-email" className="text-[13px] font-medium text-[var(--muted)]">
               Reply email <span className="text-[var(--accent-text)]" aria-hidden="true">*</span>
             </label>
             <span id="support-email-hint" className="text-[13px] text-[var(--muted)]">
@@ -292,7 +290,7 @@ export function SupportForm() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="support-app" className="text-[15px] font-semibold text-[var(--ink)]">
+            <label htmlFor="support-app" className="text-[13px] font-medium text-[var(--muted)]">
               Application or project <span className="text-[var(--accent-text)]" aria-hidden="true">*</span>
             </label>
             <select
@@ -332,7 +330,7 @@ export function SupportForm() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="support-topic" className="text-[15px] font-semibold text-[var(--ink)]">
+            <label htmlFor="support-topic" className="text-[13px] font-medium text-[var(--muted)]">
               Inquiry type <span className="text-[var(--accent-text)]" aria-hidden="true">*</span>
             </label>
             <select
@@ -364,7 +362,7 @@ export function SupportForm() {
           </div>
 
           <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <label htmlFor="support-device" className="text-[15px] font-semibold text-[var(--ink)]">
+            <label htmlFor="support-device" className="text-[13px] font-medium text-[var(--muted)]">
               Device model and Android version (optional)
             </label>
             <span id="support-device-hint" className="text-[13px] text-[var(--muted)]">
@@ -396,7 +394,7 @@ export function SupportForm() {
           </div>
 
           <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <label htmlFor="support-message" className="text-[15px] font-semibold text-[var(--ink)]">
+            <label htmlFor="support-message" className="text-[13px] font-medium text-[var(--muted)]">
               Details <span className="text-[var(--accent-text)]" aria-hidden="true">*</span>
             </label>
             <span id="support-message-hint" className="text-[13px] text-[var(--muted)]">
@@ -432,12 +430,9 @@ export function SupportForm() {
           </div>
         </div>
 
-        <div className="mt-7 flex flex-wrap items-center gap-4">
-          <button
-            type="submit"
-            className="press-target inline-flex min-h-12 items-center rounded-[2px] bg-[var(--accent)] px-6 py-3 text-[15px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
-          >
-            Prepare support email
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button type="submit" className="btn btn-primary">
+            <RollLabel>Prepare support email</RollLabel>
           </button>
           <a
             href={`mailto:${siteConfig.supportEmail}`}
@@ -464,29 +459,27 @@ export function SupportForm() {
       </form>
 
       {submittedPacket && (
-        <div className="mt-6 bg-[var(--bg)] p-5">
-          <h3 className="editorial-heading text-lg font-semibold text-[var(--ink)]">
-            Ready to send
+        <div className="mt-8 rounded-2xl border border-[var(--line)] p-5">
+          <h3 className="flex items-center gap-2 text-[16px] font-semibold text-[var(--ink)]">
+            <Check size={16} aria-hidden="true" className="text-[var(--success)]" />
+            <span>Ready to send</span>
           </h3>
           <p className="mt-1 text-[14px] text-[var(--muted)]">
             Your validated message is ready. Launch your default email app or copy the
             formatted text.
           </p>
-          <pre className="code-token mt-4 overflow-x-auto bg-[var(--surface)] p-4 text-[13px] leading-relaxed whitespace-pre-wrap text-[var(--ink)]">
+          <pre className="code-token mt-4 overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-[13px] leading-relaxed whitespace-pre-wrap text-[var(--ink)]">
             {`To: ${siteConfig.supportEmail}\nSubject: ${submittedPacket.subject}\n\n${submittedPacket.body}`}
           </pre>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <a
-              href={submittedPacket.mailtoHref}
-              className="press-target inline-flex min-h-11 items-center gap-2 rounded-[2px] bg-[var(--ink)] px-4 py-2 text-[14px] font-semibold text-[var(--bg)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
-            >
+            <a href={submittedPacket.mailtoHref} className="btn btn-light btn-sm">
               <Mail size={16} aria-hidden="true" />
               <span>Open in email app</span>
             </a>
             <button
               type="button"
               onClick={handleCopyPacket}
-              className="press-target inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-[14px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-strong)]"
+              className="btn btn-ghost btn-sm"
             >
               {copiedState === "copied" ? (
                 <Check size={16} aria-hidden="true" />

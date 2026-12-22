@@ -3,25 +3,36 @@ import { ReplayIntroButton } from "@/components/ReplayIntroButton";
 import { ZenkaiLogoMark } from "@/components/ZenkaiLogo";
 import { siteConfig } from "@/data/site";
 
-const FOOTER_LINKS = [
-  { href: "/", label: "Studio Home" },
-  { href: "/games/vault-ghost", label: "Vault Ghost" },
-  { href: "/apps", label: "Get Apps" },
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/support", label: "Support & FAQ" },
+const FOOTER_GROUPS = [
+  {
+    title: "Studio",
+    links: [
+      { href: "/", label: "Studio home" },
+      { href: "/games/vault-ghost", label: "Vault Ghost" },
+      { href: "/apps", label: "Catalog" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { href: "/support", label: "Support & contact" },
+      { href: "/support#apk-faq", label: "APK install guide" },
+      { href: "/privacy", label: "Privacy Policy" },
+    ],
+  },
 ] as const;
 
-// high-contrast dark editorial colophon closing every route with publisher verification metadata
+// colophon closing every route with navigation, publisher identity, and an oversized wordmark
 export function SiteFooter() {
   return (
-    <footer className="bg-[#07080B] text-[var(--ink)]">
-      <div className="page-wrap py-16 md:py-24">
+    <footer className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--footer)] text-[var(--ink)]">
+      <div className="page-wrap pt-16 md:pt-24">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-5">
             <div className="flex items-center gap-3.5">
-              <ZenkaiLogoMark size={38} className="shrink-0" />
+              <ZenkaiLogoMark size={44} className="shrink-0" />
               <div>
-                <span className="editorial-heading block text-2xl font-semibold tracking-[-0.02em]">
+                <span className="editorial-heading block text-2xl font-semibold">
                   {siteConfig.organizationName}
                 </span>
                 <span className="jp-mark text-xs text-[var(--muted)]" lang="ja">
@@ -30,79 +41,85 @@ export function SiteFooter() {
               </div>
             </div>
 
-            <p className="mt-6 max-w-[44ch] text-[16px] leading-relaxed text-[var(--muted)]">
+            <p className="mt-6 max-w-[42ch] text-[15px] leading-relaxed text-[var(--muted)]">
               Independent Android game and mobile software publisher. Official
-              developer hub for releases under namespace{" "}
-              <code className="code-token rounded-[2px] bg-[var(--surface)] px-1.5 py-0.5 text-[14px] text-[var(--ink)]">
-                {siteConfig.packageNamespace}
-              </code>{" "}
+              developer hub for releases under{" "}
+              <code className="code-token text-[var(--ink)]">{siteConfig.packageNamespace}</code>{" "}
               and Uptodown handle{" "}
-              <code className="code-token rounded-[2px] bg-[var(--surface)] px-1.5 py-0.5 text-[14px] text-[var(--ink)]">
-                {siteConfig.uptodownHandle}
-              </code>
-              .
+              <code className="code-token text-[var(--ink)]">{siteConfig.uptodownHandle}</code>.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 text-[15px] text-[var(--ink)] sm:flex-row sm:gap-8">
-              <div>
-                <p className="text-[13px] text-[var(--muted)]">Developer contact</p>
-                <a
-                  href={`mailto:${siteConfig.supportEmail}`}
-                  className="editorial-link mt-1 inline-block font-medium text-[var(--ink)]"
-                >
-                  {siteConfig.supportEmail}
-                </a>
-              </div>
-              <div>
-                <p className="text-[13px] text-[var(--muted)]">Uptodown handle</p>
-                {siteConfig.uptodownProfileUrl ? (
-                  <a
-                    href={siteConfig.uptodownProfileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="editorial-link mt-1 inline-block font-medium text-[var(--ink)]"
-                  >
-                    {siteConfig.uptodownHandle}
-                  </a>
-                ) : (
-                  <Link href="/apps" className="editorial-link mt-1 inline-block font-medium text-[var(--ink)]">
-                    <code className="code-token">{siteConfig.uptodownHandle}</code>
-                  </Link>
-                )}
-              </div>
-            </div>
+            <a
+              href={`mailto:${siteConfig.supportEmail}`}
+              className="editorial-heading mt-8 inline-flex min-h-11 items-center text-[clamp(1.25rem,2vw,1.625rem)] font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent-text)]"
+            >
+              {siteConfig.supportEmail}
+            </a>
           </div>
 
-          <div className="lg:col-span-5 lg:col-start-8">
-            <nav aria-label="Footer">
-              <ul className="flex flex-col gap-3">
-                {FOOTER_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="editorial-heading inline-flex min-h-11 items-center text-[clamp(1.5rem,2.4vw,2.125rem)] font-semibold tracking-[-0.02em] text-[var(--ink)] transition-transform duration-200 hover:translate-x-2 hover:text-white"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-6 lg:col-start-7">
+            {FOOTER_GROUPS.map((group) => (
+              <nav key={group.title} aria-label={`${group.title} links`}>
+                <p className="text-[13px] font-medium text-[var(--faint)]">{group.title}</p>
+                <ul className="mt-4 flex flex-col gap-1">
+                  {group.links.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="inline-flex min-h-10 items-center text-[15px] text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+
+            <div className="col-span-2 sm:col-span-1">
+              <p className="text-[13px] font-medium text-[var(--faint)]">Publisher</p>
+              <dl className="mt-4 flex flex-col gap-3 text-[15px]">
+                <div>
+                  <dt className="text-[13px] text-[var(--muted)]">Uptodown handle</dt>
+                  <dd className="mt-0.5">
+                    {siteConfig.uptodownProfileUrl ? (
+                      <a
+                        href={siteConfig.uptodownProfileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="editorial-link text-[var(--ink)]"
+                      >
+                        <code className="code-token">{siteConfig.uptodownHandle}</code>
+                      </a>
+                    ) : (
+                      <code className="code-token text-[var(--ink)]">{siteConfig.uptodownHandle}</code>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[13px] text-[var(--muted)]">Origin</dt>
+                  <dd className="mt-0.5 text-[var(--ink)]">{siteConfig.locationLabel}</dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 pt-6 text-[13px] text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
+        <p aria-hidden="true" className="mega-wordmark mt-16 -mb-[0.06em] md:mt-24">
+          {siteConfig.organizationName}
+        </p>
+
+        <div className="flex flex-col gap-3 border-t border-[var(--line)] py-6 text-[13px] text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Zenkaimaster ({siteConfig.organizationAltName}) / Origin:{" "}
-            {siteConfig.locationLabel}
+            {siteConfig.organizationName} ({siteConfig.organizationAltName}).{" "}
+            <span className="jp-mark" lang="ja">
+              {siteConfig.studioMarkJp}
+            </span>
           </p>
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <ReplayIntroButton />
             <p>
-              Canonical domain:{" "}
-              <code className="code-token text-[var(--ink)]">
-                {siteConfig.domainUrl}
-              </code>
+              <code className="code-token text-[var(--ink)]">{siteConfig.domainUrl}</code>
             </p>
           </div>
         </div>

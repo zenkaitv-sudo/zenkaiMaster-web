@@ -3,7 +3,7 @@
 import { Volume2 } from "lucide-react";
 import { useIntroReplay } from "@/components/MotionProvider";
 
-// interactive footer trigger letting visitors replay the crimson drop and crest sound sequence with guaranteed user gesture
+// footer trigger letting visitors replay the crimson drop and crest sound sequence with guaranteed user gesture
 export function ReplayIntroButton() {
   const replayIntro = useIntroReplay();
 
@@ -15,7 +15,7 @@ export function ReplayIntroButton() {
     <button
       type="button"
       onClick={replayIntro}
-      className="editorial-link inline-flex min-h-9 items-center gap-1.5 text-[13px] font-medium text-[var(--ink)]"
+      className="chip min-h-9 cursor-pointer px-3 text-[13px] text-[var(--ink)] transition-colors hover:border-[rgba(245,244,239,0.32)] hover:bg-[rgba(245,244,239,0.06)]"
     >
       <Volume2 size={14} aria-hidden="true" className="text-[var(--accent-text)]" />
       <span>Replay intro with sound</span>

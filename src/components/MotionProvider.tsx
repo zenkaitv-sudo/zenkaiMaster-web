@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { MotionConfig, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { MotionConfig, motion, useScroll, useSpring } from "motion/react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { IntroLoader } from "@/components/IntroLoader";
@@ -14,15 +14,20 @@ interface MotionProviderProps {
 }
 
 const IntroReplayContext = createContext<(() => void) | null>(null);
+const IntroActiveContext = createContext(false);
 
 export function useIntroReplay(): (() => void) | null {
   return useContext(IntroReplayContext);
 }
 
+// lets hero content hold its entrance until the intro curtain has lifted
+export function useIntroActive(): boolean {
+  return useContext(IntroActiveContext);
+}
+
 // wrap client transitions in reduced motion preferences, lenis smooth scrolling, intro replay, and top progress bar
 export function MotionProvider({ children }: MotionProviderProps) {
   const pathname = usePathname();
-  const prefersReduced = useReducedMotion();
   const [showIntro, setShowIntro] = useState(true);
   const [introRunId, setIntroRunId] = useState(0);
   const { scrollYProgress } = useScroll();
@@ -74,18 +79,18 @@ export function MotionProvider({ children }: MotionProviderProps) {
 
   return (
     <IntroReplayContext.Provider value={replayIntro}>
-      <MotionConfig reducedMotion="user">
-        <StudioCursor />
-        {showIntro && <IntroLoader key={introRunId} onFinish={handleFinishIntro} />}
-        {!prefersReduced && (
+      <IntroActiveContext.Provider value={showIntro}>
+        <MotionConfig reducedMotion="user">
+          <StudioCursor />
+          {showIntro && <IntroLoader key={introRunId} onFinish={handleFinishIntro} />}
           <motion.div
             aria-hidden="true"
             style={{ scaleX: smoothProgress }}
-            className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[var(--accent-text)]"
+            className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[var(--accent)] motion-reduce:hidden"
           />
-        )}
-        {children}
-      </MotionConfig>
+          {children}
+        </MotionConfig>
+      </IntroActiveContext.Provider>
     </IntroReplayContext.Provider>
   );
 }

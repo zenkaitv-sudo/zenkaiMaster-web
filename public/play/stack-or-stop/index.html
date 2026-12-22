@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#070b24" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Stack or Stop — stack higher to earn more, but collect your coins before you miss." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Stack or Stop</title>
+    <script type="module" crossorigin src="./assets/index-DTa9tiD0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DzLOwJ7w.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- The theme's moon, sun or planet (static CSS, see src/ui/skyArt.ts). -->
+      <div id="sky" aria-hidden="true"></div>
+      <!-- Phaser canvas and the only surface that places blocks. -->
+      <div id="game-root" aria-label="Playfield. Tap or press Space to place the block."></div>
+      <!-- HTML interface (menus, HUD, dialogs). Sibling of the playfield, so its taps never reach it. -->
+      <div id="ui-root"></div>
+      <div id="boot" class="boot" role="status" aria-live="polite">
+        <div class="boot-title">Stack <span>or</span> Stop</div>
+        <div class="boot-bar" aria-hidden="true"></div>
+        <p class="boot-status" data-boot-status>Loading…</p>
+      </div>
+    </div>
+    <noscript>Stack or Stop needs JavaScript to run.</noscript>
+  </body>
+</html>

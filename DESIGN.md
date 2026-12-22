@@ -2,42 +2,53 @@
 
 ## Visual Direction
 
-Dark Japanese Editorial Studio tuned to match Zenkaimaster's native game and app visual aesthetic (`#0D0F13` sumi charcoal canvas, `#151820` obsidian stone surfaces, `#F2F2ED` archival off-white ink, `#A1A7B3` cool slate metadata, and `#C81E1E` / `#F87171` vermilion seal accents). Device screenshots stay scoped strictly inside game/app detail views so overview pages remain clean and uncluttered.
+A game studio site, not a SaaS page. The site continues straight out of the crimson ink-drop intro onto a night-ink ground, then lets each release take over the screen in its own colour world. Big condensed poster type, real key art and real device captures do the work; chrome stays minimal (hairline rules, plain text links, pill buttons). No badge pills, glow blobs, bento cards or repeated "label + heading + lead" blocks.
 
-## Color Tokens
+## Colour
 
-- **Canvas (`--bg`):** `#0D0F13` — deep sumi charcoal canvas (70–90% of surface area)
-- **Surface (`--surface`):** `#151820` — elevated obsidian panel and section tone step
-- **Surface Strong (`--surface-strong`):** `#1E232E` — hover and active surface step
-- **Ink (`--ink`):** `#F2F2ED` — archival off-white primary ink (`> 14:1` contrast on `--bg` and `--surface`)
-- **Muted Ink (`--muted`):** `#A1A7B3` — cool slate for secondary copy and labels (`7.3:1` on `--bg`, `6.6:1` on `--surface`)
-- **Border (`--border-hairline` / `--border-strong`):** `rgba(242, 242, 237, 0.11)` and `rgba(242, 242, 237, 0.28)` — reserved strictly for semantic data tables and form boundaries
-- **Accent (`--accent` / `--accent-text`):** `#C81E1E` solid vermilion button and seal fill (`5.5:1` with `#FFFFFF` text) and `#F87171` high-contrast red accent text/icons on dark grounds (`5.6:1` on `--surface`)
+- **Ground:** `--bg #0A0B0E`, `--bg-raised #0E1014`, `--surface #13151B`, `--footer #060709`
+- **Ink:** `--ink #F5F4EF`, `--muted #A3A9B5` (secondary copy), `--faint #6E7480` (index numbers and labels only)
+- **Lines:** `--line rgba(245,244,239,0.10)`, `--line-strong 0.20`
+- **Accent:** `--accent #C81E1E` (crest seal, primary button, active nav mark), `--accent-text #FF6B5E`
+- **Release worlds** (`APP_WORLDS` in `src/components/ui.tsx`, sampled from each app's own key art):
+  - Vault Ghost: ground `#07111C`, accent `#E0A15E` (warden flashlight amber)
+  - Stack or Stop: ground `#0B1238`, accent `#68D6FA` (midnight sky)
+  - Manga: ground `#140B2E`, accent `#D29BE3` (ink violet)
+  - Frostpine Plow: ground `#0B1422`, accent `#F4B23C` (plow amber), from its icon and boot screen
 
-## Typography (`next/font/google` + Explicit Scale Classes)
+## Type
 
-- **Display (`--font-archivo`):** `Archivo` (weights `500`, `600`, `700`) via `.type-display` and `.type-head`, tight tracking (`-0.03em` display, `-0.025em` section heads), line-height `0.96–1.04`, capped at two lines per heading across all viewports.
-- **Body (`--font-manrope`):** `Manrope` (weights `400`, `500`, `600`) — high-legibility body copy (`16–18px`, line-height `1.58`, max `64ch` measure) and tabular UI controls (`font-variant-numeric: tabular-nums`).
-- **Studio Bilingual Mark (`--font-noto-jp`):** `Noto Sans JP` (weights `500`, `700`) — used strictly for the restrained studio seal mark `全開` / `全開マスター`.
-- **Technical Monospace (`--font-ibm-mono`):** `IBM Plex Mono` (weights `400`, `500`) — applied strictly inside `<code>` tags for Android package IDs (`com.zenkaimaster.vaultghost`), version strings, SDK targets, and SHA-1/SHA-256 verification checksums.
+- **Poster (`.type-poster`):** Bricolage Grotesque at `font-stretch: 75%`, weight 800, uppercase, line-height 0.84. Used for page titles, hero verbs, game names, marquees and story steps. Sizes are `clamp()`ed against both `vw` and `vh` so heroes fit short laptop screens.
+- **Headings (`.type-head`, `.type-h3`):** Bricolage Grotesque 600, sentence case, for quieter sections (publisher details, downloads, privacy sections).
+- **Body:** Geist 16–17px. **Mono:** Geist Mono via `.code-token` for package IDs, versions and fingerprints; `.index-label` for small `01`-style indexes.
+- **Studio mark:** Noto Sans JP for `全開マスター` and the outlined `全開` hero watermark.
+- `.text-outline` gives the stroked, hollow version of poster type for inactive or alternating words.
 
-## Five-Step Type Scale
+## Motion (`src/components/Kinetic.tsx`, `ScrollPrimitives.tsx`)
 
-- `--step-small`: `clamp(0.8125rem, 0.8rem + 0.1vw, 0.875rem)` (13–14px captions, metadata, table headers)
-- `--step-body`: `clamp(1rem, 0.98rem + 0.18vw, 1.125rem)` (16–18px running prose)
-- `--step-lead` (`.type-lead`): `clamp(1.1875rem, 1.08rem + 0.55vw, 1.4375rem)` (19–23px supporting leads)
-- `--step-head` (`.type-head`): `clamp(2rem, 1.4rem + 2.5vw, 3.5rem)` (32–56px section headings)
-- `--step-display` (`.type-display`): `clamp(2.35rem, 1.4rem + 4.1vw, 5rem)` (38–80px page `h1` titles)
+- **Intro:** unchanged. `IntroReveal` and `SplitText trigger="intro"` hold hero content until the curtain lifts.
+- **Route curtain (`template.tsx`):** a dark panel with the crest and a vermilion edge lifts off every newly entered page.
+- **SplitText:** masked word-by-word rise for poster headings, on view or after the intro.
+- **HeroVerbs:** SNEAK / STACK / READ. Hover or auto-cycle swaps the phone capture (clip reveal), the background world colour and the caption; the phone tilts toward the cursor and the art drifts against it.
+- **VelocityMarquee:** ticker that speeds up with scroll velocity and reverses with scroll direction.
+- **ScrollWords:** paragraph that inks in word by word as it scrolls, with inline app icons.
+- **GameChapters:** full-screen panels that pin (`stack:` variant, ≥1024px wide and ≥720px tall); each is scaled to 0.9, rounded and dimmed as the next slides over it. Art and phones parallax at different speeds.
+- **PhoneStory:** copy blocks scroll past a pinned phone whose screen follows the block in view; tap to zoom.
+- **TypedCode:** manifest excerpt types itself out once in view.
+- **Micro-interactions:** `RollLabel` (text rolls up on hover), `.link-draw` (underline draws in), `Magnetic` buttons, cursor labels via `data-cursor="Open"` on `StudioCursor`, header that tucks away on scroll down.
+- Reduced motion: markup never branches on the preference (no hydration mismatch); `MotionConfig reducedMotion="user"` drops transforms, sticky stacking keeps working without the scale, marquees and auto-cycling stop, the route curtain is hidden.
 
-## Spatial & Layout Rules
+## Playable builds and release art
 
-- Overview pages (`/`, `/apps` list) highlight app icons, dark promotional artwork, summaries, and verifiable package metadata without inline screenshot clutter.
-- Device screenshots (`app_screenshot_1..6.png` for Vault Ghost and `app_screenshot_1..4.png` for Manga) render only when the user specifically clicks into `/games/vault-ghost` or opens an app's specification `<dialog>` on `/apps`.
-- Surface separation achieved via tone steps (`#0D0F13` vs `#151820` vs `#07080B` colophon footer) and vertical rhythm (`80–112px` between sections).
+- `public/play/vault-ghost/` is the game's `android/assets` folder (the same files packed into the APK) plus one small script that keeps arrow keys and Space from scrolling the host page.
+- `public/play/stack-or-stop/` is the project's Vite `dist/` with root-relative `/assets/` paths rewritten to `./assets/` so it runs from a subfolder.
+- `PlayableGame` shows a capture as a poster inside a phone frame and only creates the iframe when the visitor presses Play; a Full screen link opens the build directly for phones.
+- Frostpine Plow has no store captures yet: its banner (`images/frostpine-plow/feature_graphic.svg`) is assembled from the shapes of its own app icon, and its chapter adds `Snowfall`. To show real screens, add them to its `screenshots` in `src/data/catalog.ts`.
+- When Frostpine Plow goes live, set `frostpinePlowUptodownUrl` in `src/data/site.ts` and change its status to `Released`.
 
-## Motion Grammar
+## Layout
 
-- Smooth wheel inertia via `Lenis` (`lerp: 0.1`, `lenis/dist/lenis.css`), automatically bypassed on coarse touch and `prefers-reduced-motion: reduce`.
-- Top `2px` vermilion scroll progress indicator driven by `useScroll` + `useSpring`.
-- Scroll-scrubbed continuous parallax (`ScrollPrintParallax`), shutter openings (`ScrollPrintShutter`), masked heading rises (`EditorialMaskHeading`), scroll-driven ink deepening (`InkScrollStatement`), and readable staggered row entrances (`EditorialRevealRow`).
-- Smooth App Router transitions in `src/app/template.tsx`, plus spring-tab indicators (`bounce: 0`) and native `<dialog>` inspection modals.
+- `page-wrap`: max 1600px, `clamp(20px, 4vw, 64px)` margins, 12-column grids.
+- Sections are separated by space and hairline rules, not boxes. Data (specs, fingerprints, permissions) sits in plain definition lists with rules between rows.
+- Header is fixed and transparent over heroes; page headers add `var(--header-h)` top padding.
+- Footer (giant fading wordmark, link groups, replay-intro control) is shared across all routes.

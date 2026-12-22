@@ -10,6 +10,7 @@ export interface PublisherConfig {
   readonly vaultGhostUptodownUrl: string | null;
   readonly stackOrStopUptodownUrl: string | null;
   readonly mangaUptodownUrl: string | null;
+  readonly frostpinePlowUptodownUrl: string | null;
   readonly vaultGhostApkPath: string;
   readonly stackOrStopApkPath: string;
   readonly privacyPolicyEffectiveDate: string;
@@ -29,6 +30,8 @@ export const siteConfig: PublisherConfig = {
   vaultGhostUptodownUrl: null,
   stackOrStopUptodownUrl: null,
   mangaUptodownUrl: null,
+  // set once Frostpine Plow is live on Uptodown; the site then shows the store link
+  frostpinePlowUptodownUrl: null,
   vaultGhostApkPath: "/downloads/VaultGhost-v1.0.0-release.apk",
   stackOrStopApkPath: "/downloads/StackOrStop-v1.0.1-release.apk",
   privacyPolicyEffectiveDate: "December 15, 2026",

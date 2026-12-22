@@ -3,15 +3,16 @@
 import { useEffect, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 
-type CursorIntent = "default" | "interactive" | "canvas" | "text";
+type CursorIntent = "default" | "interactive" | "canvas" | "text" | "label";
 
-// desktop precision circle cursor reacting smoothly to buttons, links, tabs, and game canvases
+// desktop ring cursor that reacts to links, canvases, and elements carrying a data-cursor label
 export function StudioCursor() {
   const prefersReduced = useReducedMotion();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [intent, setIntent] = useState<CursorIntent>("default");
+  const [label, setLabel] = useState("");
 
   const pointerX = useMotionValue(-100);
   const pointerY = useMotionValue(-100);
@@ -30,20 +31,24 @@ export function StudioCursor() {
 
     const enableTimer = window.setTimeout(() => setEnabled(true), 0);
 
-    const resolveIntent = (target: EventTarget | null): CursorIntent => {
+    const resolve = (target: EventTarget | null): { intent: CursorIntent; label: string } => {
       if (!(target instanceof Element)) {
-        return "default";
+        return { intent: "default", label: "" };
+      }
+      const labelled = target.closest<HTMLElement>("[data-cursor]");
+      if (labelled?.dataset.cursor) {
+        return { intent: "label", label: labelled.dataset.cursor };
       }
       if (target.closest("input, textarea, select")) {
-        return "text";
+        return { intent: "text", label: "" };
       }
       if (target.closest("canvas")) {
-        return "canvas";
+        return { intent: "canvas", label: "" };
       }
       if (target.closest("a, button, [role='tab'], summary, label")) {
-        return "interactive";
+        return { intent: "interactive", label: "" };
       }
-      return "default";
+      return { intent: "default", label: "" };
     };
 
     const handleMove = (event: PointerEvent) => {
@@ -53,7 +58,9 @@ export function StudioCursor() {
       pointerX.set(event.clientX);
       pointerY.set(event.clientY);
       setVisible(true);
-      setIntent(resolveIntent(event.target));
+      const next = resolve(event.target);
+      setIntent(next.intent);
+      setLabel(next.label);
     };
 
     const handleDown = () => setPressed(true);
@@ -78,31 +85,39 @@ export function StudioCursor() {
     return null;
   }
 
+  const labelled = intent === "label";
+
   const ringScale =
     intent === "text"
       ? 0.5
-      : intent === "interactive"
+      : labelled
         ? pressed
-          ? 1.15
-          : 1.5
-        : intent === "canvas"
-          ? 1.35
-          : pressed
-            ? 0.78
-            : 1;
+          ? 2.4
+          : 2.75
+        : intent === "interactive"
+          ? pressed
+            ? 1.15
+            : 1.5
+          : intent === "canvas"
+            ? 1.35
+            : pressed
+              ? 0.78
+              : 1;
 
-  const ringColor =
-    intent === "interactive"
-      ? "rgba(248, 113, 113, 0.9)"
+  const ringColor = labelled
+    ? "rgba(245, 244, 239, 0)"
+    : intent === "interactive"
+      ? "rgba(255, 107, 94, 0.9)"
       : intent === "canvas"
-        ? "rgba(56, 189, 248, 0.85)"
-        : "rgba(242, 242, 237, 0.55)";
+        ? "rgba(103, 232, 249, 0.85)"
+        : "rgba(245, 244, 239, 0.55)";
 
-  const ringFill =
-    intent === "interactive"
+  const ringFill = labelled
+    ? "rgba(245, 244, 239, 0.96)"
+    : intent === "interactive"
       ? "rgba(200, 30, 30, 0.14)"
       : intent === "canvas"
-        ? "rgba(56, 189, 248, 0.08)"
+        ? "rgba(103, 232, 249, 0.08)"
         : "transparent";
 
   return (
@@ -118,16 +133,30 @@ export function StudioCursor() {
           scale: ringScale,
           opacity: visible ? (intent === "text" ? 0.3 : 1) : 0,
         }}
-        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         className="absolute top-0 left-0 h-8 w-8 rounded-full"
       >
         <div
-          className="h-full w-full rounded-full transition-colors duration-150"
+          className="h-full w-full rounded-full transition-colors duration-200"
           style={{
             border: `1.5px solid ${ringColor}`,
             backgroundColor: ringFill,
           }}
         />
+      </motion.div>
+
+      <motion.div
+        style={{
+          x: ringX,
+          y: ringY,
+          translateX: "-50%",
+          translateY: "-50%",
+        }}
+        animate={{ opacity: visible && labelled ? 1 : 0, scale: labelled ? 1 : 0.6 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute top-0 left-0 text-[11px] font-semibold tracking-wide whitespace-nowrap text-[#0A0B0E] uppercase"
+      >
+        {label}
       </motion.div>
 
       <motion.div
@@ -139,7 +168,7 @@ export function StudioCursor() {
         }}
         animate={{
           scale: pressed ? 1.5 : intent === "interactive" ? 0.6 : 1,
-          opacity: visible && intent !== "text" ? 1 : 0,
+          opacity: visible && intent !== "text" && !labelled ? 1 : 0,
         }}
         transition={{ duration: 0.12 }}
         className="absolute top-0 left-0 h-1.5 w-1.5 rounded-full bg-[#C81E1E]"

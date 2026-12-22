@@ -1,22 +1,22 @@
-import type { Metadata } from "next";
-import { Archivo, Manrope, Noto_Sans_JP, IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Geist, Geist_Mono, Noto_Sans_JP } from "next/font/google";
 import { MotionProvider } from "@/components/MotionProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { siteConfig } from "@/data/site";
 import "./globals.css";
 
-const archivo = Archivo({
+// opsz tightens large headings, wdth unlocks the condensed poster cut
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-archivo",
+  axes: ["opsz", "wdth"],
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-const manrope = Manrope({
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-manrope",
+  variable: "--font-geist",
   display: "swap",
 });
 
@@ -27,11 +27,10 @@ const notoSansJp = Noto_Sans_JP({
   display: "swap",
 });
 
-// taste-skill-ignore: monospace reserved strictly for code identifiers and sha hashes
-const ibmPlexMono = IBM_Plex_Mono({
+// monospace reserved strictly for package ids, versions, and sha fingerprints
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-ibm-mono",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -55,6 +54,11 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#0A0B0E",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -63,8 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      /* taste-skill-ignore: ibm_plex_mono variable scoped to code elements */
-      className={`${archivo.variable} ${manrope.variable} ${notoSansJp.variable} ${ibmPlexMono.variable}`}
+      className={`${bricolage.variable} ${geist.variable} ${notoSansJp.variable} ${geistMono.variable}`}
     >
       <body className="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--ink)]">
         <a href="#main-content" className="skip-link">

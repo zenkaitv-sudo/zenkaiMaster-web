@@ -4,25 +4,32 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { motion } from "motion/react";
-import { CheckCircle2, Clock3, Download, ExternalLink, X } from "lucide-react";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
+import { ArrowUpRight, Download, ExternalLink, Play, X } from "lucide-react";
 import { CopyChecksumButton } from "@/components/CopyChecksumButton";
-import { EditorialRevealRow } from "@/components/ScrollPrimitives";
+import { RollLabel, StatusText, getAppWorld } from "@/components/ui";
 import { ZENKAI_CATALOG, type AppCategory, type ZenkaiApp } from "@/data/catalog";
 import { cn } from "@/lib/utils";
 
 type FilterOption = "All" | AppCategory;
 
 const FILTER_OPTIONS: readonly FilterOption[] = ["All", "Games", "Reading"];
+const EASE_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-// filterable directory showing app metadata and revealing screenshots only on explicit click
+// release list with a cursor-following art preview; non-page releases open a spec dialog
 export function CatalogDirectory() {
   const searchParams = useSearchParams();
   const [selectedFilter, setSelectedFilter] = useState<FilterOption>("All");
   const [manualApp, setManualApp] = useState<ZenkaiApp | null>(null);
   const [dismissedQuery, setDismissedQuery] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const pointerDownOutsideRef = useRef(false);
+
+  const previewX = useMotionValue(0);
+  const previewY = useMotionValue(0);
+  const springX = useSpring(previewX, { stiffness: 260, damping: 28, mass: 0.6 });
+  const springY = useSpring(previewY, { stiffness: 260, damping: 28, mass: 0.6 });
 
   const inspectParam = searchParams.get("inspect");
   const queryApp = useMemo(() => {
@@ -41,13 +48,14 @@ export function CatalogDirectory() {
     return ZENKAI_CATALOG.filter((app) => app.category === selectedFilter);
   }, [selectedFilter]);
 
-  const categoryCounts = useMemo(() => {
-    return {
+  const categoryCounts = useMemo(
+    () => ({
       All: ZENKAI_CATALOG.length,
       Games: ZENKAI_CATALOG.filter((a) => a.category === "Games").length,
       Reading: ZENKAI_CATALOG.filter((a) => a.category === "Reading").length,
-    };
-  }, []);
+    }),
+    []
+  );
 
   const openInspectDialog = useCallback((app: ZenkaiApp) => {
     setManualApp(app);
@@ -101,195 +109,184 @@ export function CatalogDirectory() {
     );
   };
 
+  const handleListPointerMove = (event: React.PointerEvent<HTMLUListElement>) => {
+    if (event.pointerType !== "mouse") {
+      return;
+    }
+    previewX.set(event.clientX);
+    previewY.set(event.clientY);
+  };
+
+  const hoveredApp = ZENKAI_CATALOG.find((app) => app.id === hoveredId) ?? null;
+  const downloadable = ZENKAI_CATALOG.filter((app) => app.apkDownloadUrl);
+
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
-        <div role="tablist" aria-label="Filter catalog by category" className="flex flex-wrap gap-2">
-          {FILTER_OPTIONS.map((option) => {
-            const active = selectedFilter === option;
-            return (
-              <button
-                key={option}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSelectedFilter(option)}
-                className={cn(
-                  "press-target relative inline-flex min-h-11 items-center gap-2 rounded-[2px] px-4 py-2 text-[15px] font-semibold transition-colors",
-                  active
-                    ? "text-[var(--bg)]"
-                    : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-strong)]"
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="catalog-filter-pill"
-                    transition={{ type: "spring", duration: 0.25, bounce: 0 }}
-                    className="absolute inset-0 rounded-[2px] bg-[var(--ink)]"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10">{option}</span>
-                <span
-                  className={cn(
-                    "relative z-10 tabular-nums text-[13px]",
-                    active ? "text-[var(--bg)]/80" : "text-[var(--muted)]"
-                  )}
-                >
-                  {categoryCounts[option]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <p role="status" aria-live="polite" className="tabular-nums text-[15px] text-[var(--muted)]">
-          Showing {visibleApps.length} of {ZENKAI_CATALOG.length} studio projects
+      <div role="tablist" aria-label="Filter catalog by category" className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
+        {FILTER_OPTIONS.map((option) => {
+          const active = selectedFilter === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSelectedFilter(option)}
+              className={cn(
+                "relative inline-flex min-h-11 items-baseline gap-1.5 text-[18px] font-medium transition-colors",
+                active ? "text-[var(--ink)]" : "text-[var(--faint)] hover:text-[var(--ink)]"
+              )}
+            >
+              {option}
+              <sup className="tabular-nums text-[11px]">{categoryCounts[option]}</sup>
+              {active && (
+                <motion.span
+                  layoutId="catalog-filter-line"
+                  transition={{ type: "spring", duration: 0.5, bounce: 0 }}
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-1.5 h-px bg-[var(--ink)]"
+                />
+              )}
+            </button>
+          );
+        })}
+        <p role="status" aria-live="polite" className="ml-auto text-[13px] text-[var(--muted)] tabular-nums">
+          {visibleApps.length} of {ZENKAI_CATALOG.length}
         </p>
       </div>
 
-      <div className="mt-10 flex flex-col gap-10">
-        {visibleApps.map((app, index) => {
-          const isReleased = app.status === "Released";
-          return (
-            <EditorialRevealRow key={app.id} delay={index * 0.05}>
-              <article className="grid grid-cols-1 gap-8 bg-[var(--surface)] p-6 sm:p-8 lg:grid-cols-12 lg:items-start">
-                <div className="lg:col-span-7">
-                  <div className="flex flex-wrap items-center gap-4">
-                    {app.icon && (
-                      <Image
-                        src={app.icon}
-                        alt={`${app.name} application icon`}
-                        width={64}
-                        height={64}
-                        className="h-16 w-16 shrink-0 rounded-[4px] object-cover"
-                      />
-                    )}
-                    <div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h2 className="editorial-heading text-2xl font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-3xl">
-                          {app.name}
-                        </h2>
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-[13px] font-semibold",
-                            isReleased
-                              ? "bg-[var(--ink)] text-[var(--bg)]"
-                              : "bg-[var(--bg)] text-[var(--muted)]"
-                          )}
-                        >
-                          {isReleased ? (
-                            <CheckCircle2 size={14} aria-hidden="true" />
-                          ) : (
-                            <Clock3 size={14} aria-hidden="true" />
-                          )}
-                          <span>{app.status}</span>
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[16px] text-[var(--muted)]">{app.subtitle}</p>
-                    </div>
-                  </div>
-
-                  <p className="editorial-prose mt-5 text-[16px] leading-relaxed text-[var(--ink)]">
-                    {app.summary}
-                  </p>
-
-                  <ul className="mt-5 space-y-2 text-[15px] text-[var(--muted)]">
-                    {app.highlights.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-text)]"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-7 flex flex-wrap items-center gap-4">
-                    {app.detailRoute ? (
-                      <Link
-                        href={app.detailRoute}
-                        className="press-target inline-flex min-h-11 items-center rounded-[2px] bg-[var(--accent)] px-5 py-2.5 text-[15px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
-                      >
-                        Open {app.name} &amp; screenshots
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => openInspectDialog(app)}
-                        className="press-target inline-flex min-h-11 items-center rounded-[2px] bg-[var(--ink)] px-5 py-2.5 text-[15px] font-semibold text-[var(--bg)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
-                      >
-                        {app.screenshots.length > 0
-                          ? `View ${app.name} screenshots & specs`
-                          : `Inspect ${app.name} specs`}
-                      </button>
-                    )}
-
-                    {app.apkDownloadUrl && (
-                      <a
-                        href={app.apkDownloadUrl}
-                        download
-                        className="press-target inline-flex min-h-11 items-center gap-2 rounded-[2px] bg-[var(--accent)] px-5 py-2.5 text-[15px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
-                      >
-                        <Download size={15} aria-hidden="true" />
-                        <span>Download APK{app.apkSize ? ` (${app.apkSize})` : ""}</span>
-                      </a>
-                    )}
-
-                    {app.uptodownUrl && (
-                      <a
-                        href={app.uptodownUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="editorial-link inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] font-semibold text-[var(--ink)]"
-                      >
-                        <span>Open Uptodown listing</span>
-                        <ExternalLink size={15} aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5">
-                  <dl className="grid grid-cols-1 gap-4 bg-[var(--bg)] p-5 sm:grid-cols-2">
-                    <div>
-                      <dt className="text-[13px] font-medium text-[var(--muted)]">Package ID</dt>
-                      <dd className="mt-1">
-                        <code className="code-token text-[14px] text-[var(--ink)]">{app.packageId}</code>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[13px] font-medium text-[var(--muted)]">Version</dt>
-                      <dd className="mt-1">
-                        <code className="code-token tabular-nums text-[14px] text-[var(--ink)]">
-                          {app.version}
-                        </code>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[13px] font-medium text-[var(--muted)]">Platform</dt>
-                      <dd className="mt-1 text-[15px] font-medium text-[var(--ink)]">{app.platform}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-[13px] font-medium text-[var(--muted)]">Target SDK</dt>
-                      <dd className="mt-1">
-                        <code className="code-token text-[14px] text-[var(--ink)]">{app.sdkRange}</code>
-                      </dd>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <dt className="text-[13px] font-medium text-[var(--muted)]">Privacy baseline</dt>
-                      <dd className="mt-1 text-[14px] leading-relaxed text-[var(--muted)]">
-                        {app.privacySummary}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-              </article>
-            </EditorialRevealRow>
-          );
-        })}
+      <div className="mt-8 hidden grid-cols-12 gap-6 border-b border-[var(--line)] pb-3 text-[12px] text-[var(--faint)] lg:grid">
+        <span className="col-span-1">No.</span>
+        <span className="col-span-5">Title</span>
+        <span className="col-span-2">Type</span>
+        <span className="col-span-3">Package</span>
+        <span className="col-span-1 text-right">Status</span>
       </div>
+
+      <ul
+        onPointerMove={handleListPointerMove}
+        onPointerLeave={() => setHoveredId(null)}
+        className="border-t border-[var(--line)] lg:border-t-0"
+      >
+        <AnimatePresence initial={false}>
+          {visibleApps.map((app) => {
+            const world = getAppWorld(app.id);
+            const number = ZENKAI_CATALOG.indexOf(app) + 1;
+            const rowContent = (
+              <>
+                <span className="index-label lg:col-span-1">0{number}</span>
+                <span className="type-poster text-[clamp(2.75rem,6.5vw,6.25rem)] text-[var(--ink)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-4 lg:col-span-5">
+                  {app.name.replace(/\s*\(.*\)$/, "")}
+                </span>
+                <span className="text-[14px] lg:col-span-2" style={{ color: world.accent }}>
+                  {world.kind}
+                </span>
+                <code className="code-token text-[13px] text-[var(--muted)] lg:col-span-3">{app.packageId}</code>
+                <span className="flex items-center justify-between gap-3 text-[13px] text-[var(--muted)] lg:col-span-1 lg:justify-end">
+                  <StatusText status={app.status} className="lg:hidden" />
+                  <span className="hidden lg:inline">
+                    {app.status === "Released" ? `v${app.version}` : app.status === "Coming Soon" ? "Soon" : "In dev"}
+                  </span>
+                  <ArrowUpRight
+                    size={20}
+                    aria-hidden="true"
+                    className="text-[var(--ink)] transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 lg:hidden"
+                  />
+                </span>
+              </>
+            );
+            const rowClass =
+              "group grid w-full grid-cols-1 items-baseline gap-2 py-7 text-left lg:grid-cols-12 lg:gap-6 lg:py-9";
+            return (
+              <motion.li
+                key={app.id}
+                layout
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.5, ease: EASE_EXPO }}
+                onPointerEnter={() => setHoveredId(app.id)}
+                className="border-b border-[var(--line)]"
+              >
+                {app.detailRoute ? (
+                  <Link href={app.detailRoute} data-cursor="Open" className={rowClass}>
+                    {rowContent}
+                  </Link>
+                ) : (
+                  <button type="button" onClick={() => openInspectDialog(app)} data-cursor="View" className={rowClass}>
+                    {rowContent}
+                  </button>
+                )}
+              </motion.li>
+            );
+          })}
+        </AnimatePresence>
+      </ul>
+
+      <motion.div
+        aria-hidden="true"
+        style={{ x: springX, y: springY }}
+        className="pointer-events-none fixed top-0 left-0 z-30 hidden [@media(hover:hover)_and_(pointer:fine)]:block"
+      >
+        <AnimatePresence>
+          {hoveredApp?.featureGraphic && (
+            <motion.div
+              key={hoveredApp.id}
+              initial={{ opacity: 0, scale: 0.7, rotate: -6 }}
+              animate={{ opacity: 1, scale: 1, rotate: -3 }}
+              exit={{ opacity: 0, scale: 0.85, rotate: 0 }}
+              transition={{ duration: 0.45, ease: EASE_EXPO }}
+              className="absolute -top-[110px] left-10 aspect-[1024/500] w-[340px] overflow-hidden rounded-xl shadow-[0_40px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-[rgba(255,255,255,0.1)]"
+            >
+              <Image src={hoveredApp.featureGraphic} alt="" fill sizes="340px" className="object-cover" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+
+      <section aria-labelledby="downloads-title" className="mt-28">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 id="downloads-title" className="type-head text-[var(--ink)]">
+              Downloads
+            </h2>
+            <p className="mt-5 max-w-[36ch] text-[16px] leading-relaxed text-[var(--muted)]">
+              Signed release builds hosted here. Builds still in development never
+              appear in this list.
+            </p>
+          </div>
+          <ul className="border-t border-[var(--line)] lg:col-span-8">
+            {downloadable.map((app) => (
+              <li key={app.id} className="grid grid-cols-1 gap-4 border-b border-[var(--line)] py-6 sm:grid-cols-12 sm:items-center">
+                <div className="flex items-center gap-4 sm:col-span-4">
+                  {app.icon && (
+                    <Image src={app.icon} alt="" width={48} height={48} className="h-12 w-12 rounded-[13px]" />
+                  )}
+                  <div>
+                    <p className="text-[16px] font-semibold text-[var(--ink)]">{app.name}</p>
+                    <p className="text-[13px] text-[var(--muted)]">
+                      v{app.version}, {app.apkSize}, {app.platform}
+                    </p>
+                  </div>
+                </div>
+                <div className="min-w-0 sm:col-span-5">
+                  <p className="text-[12px] text-[var(--faint)]">SHA-256</p>
+                  <code className="code-token mt-1 block text-[12px] leading-relaxed text-[var(--muted)]">
+                    {app.sha256}
+                  </code>
+                </div>
+                <div className="flex flex-wrap gap-2 sm:col-span-3 sm:justify-end">
+                  {app.sha256 && <CopyChecksumButton value={app.sha256} label="Copy" />}
+                  <a href={app.apkDownloadUrl ?? undefined} download className="btn btn-light btn-sm">
+                    <Download size={15} aria-hidden="true" />
+                    <span>APK</span>
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <dialog
         ref={dialogRef}
@@ -312,133 +309,162 @@ export function CatalogDirectory() {
           }
           pointerDownOutsideRef.current = false;
         }}
-        className="m-auto max-h-[90dvh] w-[min(94vw,48rem)] overflow-y-auto overscroll-contain rounded-[4px] bg-[var(--surface)] p-6 text-[var(--ink)] sm:p-8"
+        className="studio-dialog m-auto max-h-[92dvh] w-[min(94vw,60rem)] overflow-y-auto overscroll-contain p-0"
       >
         {inspectedApp && (
-          <div className="flex flex-col gap-6">
-            <div className="flex items-start justify-between gap-4 pb-2">
-              <div>
-                <h2 id="catalog-dialog-title" className="editorial-heading text-2xl font-semibold">
-                  {inspectedApp.name}
-                </h2>
-                <p className="mt-1 text-[15px] text-[var(--muted)]">
-                  {inspectedApp.subtitle} ({inspectedApp.status})
-                </p>
+          <div style={{ backgroundColor: getAppWorld(inspectedApp.id).bg }}>
+            {inspectedApp.featureGraphic && (
+              <div className="relative aspect-[1024/500] max-h-[42vh] w-full overflow-hidden">
+                <Image
+                  src={inspectedApp.featureGraphic}
+                  alt={`${inspectedApp.name} key art`}
+                  fill
+                  sizes="60rem"
+                  className="object-cover"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_50%,rgba(0,0,0,0.6)_100%)]" />
+                <button
+                  type="button"
+                  onClick={closeInspectDialog}
+                  aria-label="Close application details"
+                  className="icon-btn absolute top-4 right-4 bg-[rgba(10,11,14,0.6)] backdrop-blur"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={closeInspectDialog}
-                aria-label="Close application specification dialog"
-                className="press-target inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg)]"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
+            )}
 
-            <p className="text-[16px] leading-relaxed text-[var(--ink)]">{inspectedApp.summary}</p>
-
-            <div className="bg-[var(--bg)] p-5">
-              <h3 className="editorial-heading text-base font-semibold text-[var(--ink)]">
-                Technical metadata and permissions
-              </h3>
-              <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="p-6 sm:p-10">
+              <div className="flex flex-wrap items-end justify-between gap-6">
                 <div>
-                  <dt className="text-[13px] text-[var(--muted)]">Identifier</dt>
+                  <p className="text-[13px]" style={{ color: getAppWorld(inspectedApp.id).accent }}>
+                    {getAppWorld(inspectedApp.id).kind}
+                  </p>
+                  <h2 id="catalog-dialog-title" className="type-poster mt-2 text-[clamp(2.75rem,6vw,4.5rem)]">
+                    {inspectedApp.name.replace(/\s*\(.*\)$/, "")}
+                  </h2>
+                </div>
+                <StatusText status={inspectedApp.status} className="text-[14px] text-[var(--muted)]" />
+              </div>
+
+              <p className="mt-6 max-w-[64ch] text-[16px] leading-relaxed text-[var(--ink)]">{inspectedApp.summary}</p>
+
+              <ul className="mt-6 grid grid-cols-1 gap-x-8 border-t border-[rgba(245,244,239,0.14)] sm:grid-cols-2">
+                {inspectedApp.highlights.map((item) => (
+                  <li key={item} className="border-b border-[rgba(245,244,239,0.14)] py-3 text-[14px] leading-snug text-[var(--muted)]">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              {getAppWorld(inspectedApp.id).tags?.map((group) => (
+                <div key={group.title} className="mt-6">
+                  <p className="text-[12px] text-[var(--faint)]">{group.title}</p>
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {group.items.map((item) => (
+                      <li key={item} className="chip border-[rgba(245,244,239,0.18)] text-[12.5px]">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+
+              {inspectedApp.status === "Coming Soon" && (
+                <p className="mt-8 rounded-xl border border-[rgba(245,244,239,0.14)] px-4 py-3 text-[14px] leading-relaxed text-[var(--muted)]">
+                  <span className="font-semibold text-[var(--ink)]">Not out yet. </span>
+                  The release build is signed and ready; it will appear here with a download
+                  and fingerprint once it is live on Uptodown.
+                </p>
+              )}
+
+              <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+                <div className="col-span-2">
+                  <dt className="text-[12px] text-[var(--faint)]">Package</dt>
                   <dd className="mt-1">
                     <code className="code-token text-[14px]">{inspectedApp.packageId}</code>
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[13px] text-[var(--muted)]">Build status</dt>
-                  <dd className="mt-1 text-[15px] font-medium">
-                    {inspectedApp.status === "Released"
-                      ? `Released v${inspectedApp.version} (${inspectedApp.apkSize ?? inspectedApp.platform})`
-                      : `${inspectedApp.status} (no public APK download yet)`}
-                  </dd>
+                  <dt className="text-[12px] text-[var(--faint)]">Version</dt>
+                  <dd className="mt-1 text-[14px]">{inspectedApp.version}</dd>
                 </div>
-                {inspectedApp.sha256 && (
-                  <div className="sm:col-span-2">
-                    <dt className="text-[13px] text-[var(--muted)]">APK SHA-256 fingerprint</dt>
-                    <dd className="mt-1.5 flex flex-wrap items-center gap-3">
-                      <code className="code-token break-all text-[13px] text-[var(--ink)]">
-                        {inspectedApp.sha256}
-                      </code>
-                      <CopyChecksumButton value={inspectedApp.sha256} />
-                    </dd>
-                  </div>
-                )}
-                <div className="sm:col-span-2">
-                  <dt className="text-[13px] text-[var(--muted)]">Declared permissions</dt>
-                  <dd className="mt-1.5 flex flex-wrap gap-2">
+                <div>
+                  <dt className="text-[12px] text-[var(--faint)]">SDK</dt>
+                  <dd className="mt-1 text-[14px]">{inspectedApp.sdkRange}</dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="text-[12px] text-[var(--faint)]">Permissions</dt>
+                  <dd className="mt-1 flex flex-wrap gap-2">
                     {inspectedApp.permissions.map((perm) => (
-                      <code
-                        key={perm}
-                        className="code-token rounded-[2px] bg-[var(--surface)] px-2.5 py-1 text-[13px] text-[var(--ink)]"
-                      >
+                      <code key={perm} className="code-token text-[13px]">
                         {perm}
                       </code>
                     ))}
                   </dd>
                 </div>
+                <div className="col-span-2">
+                  <dt className="text-[12px] text-[var(--faint)]">Privacy</dt>
+                  <dd className="mt-1 text-[14px] leading-relaxed text-[var(--muted)]">{inspectedApp.privacySummary}</dd>
+                </div>
+                {inspectedApp.sha256 && (
+                  <div className="col-span-2 sm:col-span-4">
+                    <dt className="text-[12px] text-[var(--faint)]">APK SHA-256</dt>
+                    <dd className="mt-1 flex flex-wrap items-center gap-3">
+                      <code className="code-token text-[13px] break-all">{inspectedApp.sha256}</code>
+                      <CopyChecksumButton value={inspectedApp.sha256} />
+                    </dd>
+                  </div>
+                )}
               </dl>
 
-              {(inspectedApp.apkDownloadUrl || inspectedApp.uptodownUrl) && (
-                <div className="mt-5 flex flex-wrap items-center gap-4">
+              {(inspectedApp.apkDownloadUrl || inspectedApp.uptodownUrl || inspectedApp.playUrl) && (
+                <div className="mt-8 flex flex-wrap gap-3">
                   {inspectedApp.apkDownloadUrl && (
-                    <a
-                      href={inspectedApp.apkDownloadUrl}
-                      download
-                      className="press-target inline-flex min-h-11 items-center gap-2 rounded-[2px] bg-[var(--accent)] px-5 py-2.5 text-[14px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
-                    >
-                      <Download size={15} aria-hidden="true" />
-                      <span>
-                        Download APK{inspectedApp.apkSize ? ` (${inspectedApp.apkSize})` : ""}
-                      </span>
+                    <a href={inspectedApp.apkDownloadUrl} download className="btn btn-primary">
+                      <Download size={16} aria-hidden="true" />
+                      <RollLabel>{`Download APK${inspectedApp.apkSize ? `, ${inspectedApp.apkSize}` : ""}`}</RollLabel>
+                    </a>
+                  )}
+                  {inspectedApp.playUrl && (
+                    <a href={inspectedApp.playUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                      <Play size={15} fill="currentColor" aria-hidden="true" />
+                      <RollLabel>Play in browser</RollLabel>
                     </a>
                   )}
                   {inspectedApp.uptodownUrl && (
-                    <a
-                      href={inspectedApp.uptodownUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="editorial-link inline-flex min-h-11 items-center gap-1.5 px-1 text-[14px] font-semibold text-[var(--ink)]"
-                    >
-                      <span>Open Uptodown listing</span>
+                    <a href={inspectedApp.uptodownUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                      <RollLabel>Uptodown</RollLabel>
                       <ExternalLink size={15} aria-hidden="true" />
                     </a>
                   )}
                 </div>
               )}
-            </div>
 
-            {inspectedApp.screenshots.length > 0 && (
-              <div>
-                <h3 className="editorial-heading text-base font-semibold text-[var(--ink)]">
-                  Captured device screens ({inspectedApp.screenshots.length})
-                </h3>
-                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {inspectedApp.screenshots.map((shot) => (
-                    <figure key={shot.src} className="flex flex-col gap-2">
-                      <div
-                        className="relative overflow-hidden rounded-[2px] bg-[#070A10]"
-                        style={{ aspectRatio: `${shot.width} / ${shot.height}` }}
-                      >
-                        <Image
-                          src={shot.src}
-                          alt={shot.alt}
-                          fill
-                          sizes="(max-width: 640px) 44vw, 18vw"
-                          className="object-cover"
-                        />
-                      </div>
-                      <figcaption className="text-[13px] leading-snug text-[var(--muted)]">
-                        {shot.caption}
-                      </figcaption>
-                    </figure>
-                  ))}
+              {inspectedApp.screenshots.length > 0 && (
+                <div className="mt-12">
+                  <h3 className="text-[14px] font-medium text-[var(--muted)]">
+                    {inspectedApp.screenshots.length} captures from the device
+                  </h3>
+                  <ul className="-mx-6 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] sm:-mx-10 sm:px-10">
+                    {inspectedApp.screenshots.map((shot) => (
+                      <li key={shot.src} className="w-[44%] max-w-[200px] shrink-0 snap-start sm:w-[180px]">
+                        <figure>
+                          <div className="phone">
+                            <div className="phone-screen">
+                              <Image src={shot.src} alt={shot.alt} fill sizes="200px" className="object-cover" />
+                            </div>
+                          </div>
+                          <figcaption className="mt-3 text-[12px] leading-snug text-[var(--muted)]">
+                            {shot.caption}
+                          </figcaption>
+                        </figure>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         )}
       </dialog>

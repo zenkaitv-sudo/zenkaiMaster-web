@@ -1,226 +1,141 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CheckCircle2, Clock3, Download } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { MangaReaderStage } from "@/components/MangaReaderStage";
-import { StackOrStopStage } from "@/components/StackOrStopStage";
-import { VaultGhostTacticalStage } from "@/components/VaultGhostTacticalStage";
+import { PlayableGame } from "@/components/PlayableGame";
+import { getAppDestination, getAppWorld } from "@/components/ui";
 import { ZENKAI_CATALOG, type ZenkaiApp } from "@/data/catalog";
 import { cn } from "@/lib/utils";
 
-interface ShowcaseMetrics {
-  readonly scaleLabel: string;
-  readonly scaleValue: string;
-  readonly sizeLabel: string;
-  readonly sizeValue: string;
-}
-
-const APP_METRICS: Record<string, ShowcaseMetrics> = {
-  "vault-ghost": {
-    scaleLabel: "Campaign scale",
-    scaleValue: "100 stages",
-    sizeLabel: "APK footprint",
-    sizeValue: "542 KB",
-  },
-  "stack-or-stop": {
-    scaleLabel: "World variety",
-    scaleValue: "26 themes",
-    sizeLabel: "APK footprint",
-    sizeValue: "2.8 MB",
-  },
-  manga: {
-    scaleLabel: "Providers",
-    scaleValue: "Dual source",
-    sizeLabel: "Build stage",
-    sizeValue: "v1.0 Dev",
-  },
+const PREVIEW_NOTES: Record<string, string> = {
+  "vault-ghost": "The full game, the same build as the APK. Press play and try the first vault.",
+  "stack-or-stop": "The full game, the same build as the APK. Press play and see how high you get.",
+  manga: "Flip through real screens from the in-development reader.",
 };
 
-// interactive three-app toggle pairing studio specs and apk links with custom canvas visualizers
+const EASE_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+// releases that have something to try on this page: a playable build or a capture viewer
+const PREVIEW_APPS = ZENKAI_CATALOG.filter((app) => Boolean(app.playUrl) || app.id === "manga");
+
+// live preview bay: game list on the left, the real game or capture viewer on the right
 export function FlagshipShowcase() {
-  const [activeId, setActiveId] = useState<string>(ZENKAI_CATALOG[0].id);
-  const prefersReduced = useReducedMotion();
+  const [activeId, setActiveId] = useState<string>(PREVIEW_APPS[0].id);
+  const activeApp = PREVIEW_APPS.find((item) => item.id === activeId) ?? PREVIEW_APPS[0];
+  const world = getAppWorld(activeApp.id);
 
-  const activeApp: ZenkaiApp =
-    ZENKAI_CATALOG.find((item) => item.id === activeId) ?? ZENKAI_CATALOG[0];
-  const metrics = APP_METRICS[activeApp.id] ?? APP_METRICS["vault-ghost"];
-  const isReleased = activeApp.status === "Released";
-  const inspectHref = activeApp.detailRoute ?? `/apps?inspect=${encodeURIComponent(activeApp.id)}`;
-
-  const renderStage = (id: string) => {
-    if (id === "stack-or-stop") {
-      return <StackOrStopStage />;
+  const renderStage = (app: ZenkaiApp) => {
+    if (app.playUrl) {
+      const appWorld = getAppWorld(app.id);
+      return (
+        <div
+          className="rounded-[1.75rem] border border-[var(--line)] bg-[var(--surface)] px-5 py-10 sm:px-10 sm:py-12"
+          style={stageBackground(appWorld.bg)}
+        >
+          <PlayableGame
+            title={app.name}
+            src={app.playUrl}
+            poster={app.screenshots[0]?.src ?? app.icon ?? ""}
+            accent={appWorld.accent}
+            controls={appWorld.controls}
+          />
+        </div>
+      );
     }
-    if (id === "manga") {
-      return <MangaReaderStage />;
-    }
-    return <VaultGhostTacticalStage />;
+    return <MangaReaderStage />;
   };
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
+      <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
         <div
           role="tablist"
-          aria-label="Toggle studio release showcase"
-          className="flex flex-wrap gap-2"
+          aria-label="Choose a preview"
+          aria-orientation="vertical"
+          className="-mx-[var(--page-margin)] flex gap-6 overflow-x-auto px-[var(--page-margin)] [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-t lg:border-[var(--line)] lg:px-0"
         >
-          {ZENKAI_CATALOG.map((app) => {
+          {PREVIEW_APPS.map((app, idx) => {
             const active = app.id === activeId;
             return (
               <button
                 key={app.id}
                 type="button"
                 role="tab"
+                id={`preview-tab-${app.id}`}
                 aria-selected={active}
+                aria-controls="preview-panel"
                 onClick={() => setActiveId(app.id)}
                 className={cn(
-                  "press-target relative inline-flex min-h-12 items-center gap-3 rounded-[2px] px-4 py-2 text-[15px] font-semibold transition-colors",
-                  active
-                    ? "text-[var(--bg)]"
-                    : "bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--ink)]"
+                  "group relative flex shrink-0 items-baseline gap-4 py-3 text-left transition-colors lg:border-b lg:border-[var(--line)] lg:py-5",
+                  active ? "text-[var(--ink)]" : "text-[var(--faint)] hover:text-[var(--ink)]"
                 )}
               >
+                <span className="index-label hidden lg:inline">0{idx + 1}</span>
+                <span className="editorial-heading text-[clamp(1.5rem,2.4vw,2.25rem)] leading-none font-semibold">
+                  {app.name.replace(/\s*\(.*\)$/, "")}
+                </span>
+                <span className="hidden text-[12px] text-[var(--muted)] xl:inline">
+                  {app.playUrl ? "Playable" : "Screens"}
+                </span>
                 {active && (
                   <motion.span
-                    layoutId="showcase-app-pill"
-                    transition={{ type: "spring", duration: 0.28, bounce: 0 }}
-                    className="absolute inset-0 rounded-[2px] bg-[var(--ink)]"
+                    layoutId="preview-active-bar"
+                    transition={{ type: "spring", duration: 0.5, bounce: 0 }}
                     aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-px h-[2px] lg:top-0 lg:right-auto lg:bottom-0 lg:-left-4 lg:h-auto lg:w-[2px]"
+                    style={{ backgroundColor: world.accent }}
                   />
                 )}
-                {app.icon && (
-                  <Image
-                    src={app.icon}
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="relative z-10 h-6 w-6 shrink-0 rounded-[4px] object-cover"
-                  />
-                )}
-                <span className="relative z-10">{app.name}</span>
               </button>
             );
           })}
         </div>
 
-        <Link
-          href="/apps"
-          className="editorial-link inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--ink)]"
-        >
-          Get apps directory
-        </Link>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeApp.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: EASE_EXPO }}
+            className="mt-6 lg:mt-8"
+          >
+            <p className="max-w-[34ch] text-[15px] leading-relaxed text-[var(--muted)]">
+              {PREVIEW_NOTES[activeApp.id]}
+            </p>
+            <Link
+              href={getAppDestination(activeApp)}
+              className="link-draw mt-4 inline-flex min-h-11 items-center text-[15px] font-medium text-[var(--ink)]"
+            >
+              {activeApp.detailRoute ? `Go to ${activeApp.name}` : `${activeApp.name} screens and specs`}
+            </Link>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={activeApp.id}
-          initial={prefersReduced ? { opacity: 1 } : { opacity: 0.4, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={prefersReduced ? { opacity: 1 } : { opacity: 0.4, y: -8 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-12"
-        >
-          <div className="lg:col-span-5">
-            <div className="flex flex-wrap items-center gap-4">
-              {activeApp.icon && (
-                <Image
-                  src={activeApp.icon}
-                  alt={`${activeApp.name} application icon`}
-                  width={56}
-                  height={56}
-                  className="h-14 w-14 shrink-0 rounded-[8px] object-cover"
-                />
-              )}
-              <div>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-0.5 text-[12px] font-semibold",
-                    isReleased
-                      ? "bg-[var(--accent)] text-[var(--accent-ink)]"
-                      : "bg-[var(--bg)] text-[var(--muted)]"
-                  )}
-                >
-                  {isReleased ? (
-                    <CheckCircle2 size={13} aria-hidden="true" />
-                  ) : (
-                    <Clock3 size={13} aria-hidden="true" />
-                  )}
-                  <span>
-                    {activeApp.status} v{activeApp.version}
-                  </span>
-                </span>
-                <p className="mt-1 text-[14px] text-[var(--muted)]">
-                  <code className="code-token">{activeApp.packageId}</code>
-                </p>
-              </div>
-            </div>
-
-            <h2 className="type-head mt-5 font-semibold text-[var(--ink)]">
-              {activeApp.name}
-            </h2>
-
-            <p className="editorial-prose mt-4 text-[18px] leading-relaxed text-[var(--ink)]">
-              {activeApp.summary}
-            </p>
-
-            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6">
-              <div>
-                <dt className="text-[13px] text-[var(--muted)]">{metrics.scaleLabel}</dt>
-                <dd className="editorial-heading mt-1 tabular-nums text-2xl font-semibold text-[var(--ink)]">
-                  {metrics.scaleValue}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[13px] text-[var(--muted)]">{metrics.sizeLabel}</dt>
-                <dd className="editorial-heading mt-1 tabular-nums text-2xl font-semibold text-[var(--ink)]">
-                  {metrics.sizeValue}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[13px] text-[var(--muted)]">Target Android</dt>
-                <dd className="mt-1 text-[16px] font-semibold text-[var(--ink)]">
-                  {activeApp.sdkRange}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[13px] text-[var(--muted)]">Permission scope</dt>
-                <dd className="mt-1">
-                  <code className="code-token text-[15px] font-semibold text-[var(--accent-text)]">
-                    {activeApp.permissions[0]?.replace("android.permission.", "") ?? "Local"} only
-                  </code>
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Link
-                href={inspectHref}
-                className="press-target inline-flex min-h-12 items-center rounded-[2px] bg-[var(--ink)] px-6 py-3 text-[15px] font-semibold text-[var(--bg)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
-              >
-                {activeApp.detailRoute
-                  ? "Open Vault Ghost & screenshots"
-                  : `Inspect ${activeApp.name} & ${activeApp.screenshots.length} screenshots`}
-              </Link>
-              {activeApp.apkDownloadUrl && (
-                <a
-                  href={activeApp.apkDownloadUrl}
-                  download
-                  className="editorial-link inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] font-semibold text-[var(--ink)]"
-                >
-                  <Download size={15} aria-hidden="true" />
-                  <span>Download APK ({activeApp.apkSize})</span>
-                </a>
-              )}
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">{renderStage(activeApp.id)}</div>
-        </motion.div>
-      </AnimatePresence>
+      <div className="lg:col-span-8">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeApp.id}
+            id="preview-panel"
+            role="tabpanel"
+            aria-labelledby={`preview-tab-${activeApp.id}`}
+            initial={{ opacity: 0, clipPath: "inset(0 0 12% 0)" }}
+            animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: EASE_EXPO }}
+          >
+            {renderStage(activeApp)}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
+}
+
+// tint the stage with the release's own colour world
+function stageBackground(color: string): React.CSSProperties {
+  return { backgroundImage: `radial-gradient(120% 90% at 70% 0%, ${color} 0%, transparent 70%)` };
 }

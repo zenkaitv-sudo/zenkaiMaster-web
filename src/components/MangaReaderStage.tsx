@@ -64,8 +64,8 @@ export function MangaReaderStage() {
   }
 
   return (
-    <div className="bg-[var(--bg)] p-4 sm:p-6">
-      <div className="mb-4 overflow-hidden rounded-[2px] bg-[#090B10]">
+    <div className="rounded-[1.75rem] border border-[var(--line)] bg-[var(--surface)] p-3 sm:p-5">
+      <div className="mb-4 overflow-hidden rounded-2xl bg-[#090B10]">
         <div className="relative h-24 w-full sm:h-28">
           <Image
             src="/images/manga/feature_graphic_1024x500.webp"
@@ -110,10 +110,10 @@ export function MangaReaderStage() {
               aria-selected={active}
               onClick={() => setSelectedIndex(tab.index)}
               className={cn(
-                "press-target inline-flex min-h-11 items-center rounded-[2px] px-3.5 py-2 text-[14px] font-semibold transition-colors",
+                "press-target inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-[14px] font-medium transition-colors",
                 active
-                  ? "bg-[var(--ink)] text-[var(--bg)]"
-                  : "bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]"
+                  ? "border-transparent bg-[var(--ink)] text-[var(--bg)]"
+                  : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--ink)]"
               )}
             >
               {tab.label}
@@ -122,13 +122,13 @@ export function MangaReaderStage() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 rounded-[2px] bg-[#090B10] p-4 sm:grid-cols-12 sm:items-center sm:p-6">
+      <div className="grid grid-cols-1 gap-5 rounded-2xl bg-[#090B10] p-4 sm:grid-cols-12 sm:items-center sm:p-6">
         <div className="flex justify-center sm:col-span-6">
           <button
             type="button"
             onClick={openLightbox}
             aria-label={`Enlarge screenshot: ${activeShot.caption}`}
-            className="group relative w-[min(100%,215px)] overflow-hidden rounded-[8px] bg-[#05070B] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
+            className="group relative w-[min(100%,215px)] overflow-hidden rounded-[1.4rem] border border-[var(--line-strong)] bg-[#05070B] p-1 text-left shadow-[0_30px_60px_-30px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -137,7 +137,7 @@ export function MangaReaderStage() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={prefersReduced ? { opacity: 1 } : { opacity: 0.4, scale: 0.98 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="relative aspect-[1240/2772] w-full"
+                className="relative aspect-[1240/2772] w-full overflow-hidden rounded-[1.1rem]"
               >
                 <Image
                   src={activeShot.src}
@@ -148,7 +148,7 @@ export function MangaReaderStage() {
                 />
               </motion.div>
             </AnimatePresence>
-            <span className="absolute right-2.5 bottom-2.5 inline-flex h-9 w-9 items-center justify-center rounded-[2px] bg-[#0D0F13]/85 text-[#F2F2ED] opacity-85 transition-opacity group-hover:opacity-100">
+            <span className="absolute right-3 bottom-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0A0B0E]/85 text-[#F5F4EF] opacity-85 backdrop-blur transition-opacity group-hover:opacity-100">
               <Maximize2 size={15} aria-hidden="true" />
             </span>
           </button>
@@ -177,7 +177,7 @@ export function MangaReaderStage() {
                   onClick={() => setSelectedIndex(idx)}
                   aria-label={`Select screen ${idx + 1}: ${SCREEN_TABS[idx]?.label ?? ""}`}
                   className={cn(
-                    "press-target relative aspect-[1240/2772] overflow-hidden rounded-[2px] bg-[#05070B] transition-opacity",
+                    "press-target relative aspect-[1240/2772] overflow-hidden rounded-lg bg-[#05070B] transition-opacity",
                     selected ? "opacity-100 ring-2 ring-[var(--accent-text)]" : "opacity-50 hover:opacity-85"
                   )}
                 >
@@ -204,7 +204,7 @@ export function MangaReaderStage() {
             closeLightbox();
           }
         }}
-        className="m-auto max-h-[92dvh] w-[min(92vw,28rem)] overflow-y-auto overscroll-contain rounded-[4px] bg-[var(--surface)] p-4 text-[var(--ink)]"
+        className="studio-dialog m-auto max-h-[92dvh] w-[min(92vw,28rem)] overflow-y-auto overscroll-contain p-4"
       >
         {zoomedOpen && (
           <div className="flex flex-col gap-3">
@@ -214,12 +214,12 @@ export function MangaReaderStage() {
                 type="button"
                 onClick={closeLightbox}
                 aria-label="Close magnified screenshot"
-                className="press-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)]"
+                className="icon-btn"
               >
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
-            <div className="relative aspect-[1240/2772] w-full overflow-hidden rounded-[4px] bg-[#070A10]">
+            <div className="relative aspect-[1240/2772] w-full overflow-hidden rounded-[1.25rem] bg-[#070A10]">
               <Image
                 src={activeShot.src}
                 alt={activeShot.alt}

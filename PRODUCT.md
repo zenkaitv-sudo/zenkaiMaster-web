@@ -37,7 +37,7 @@ Unlike template studio landing pages with fabricated metrics, Zenkaimaster publi
 ## Brand Commitments
 
 - **Organization:** Zenkaimaster (`zenkai master`, optional restrained Japanese studio mark `全開マスター`).
-- **Visual System:** Dark sumi ground `#0D0F13`, charcoal surface `#151820`, elevated surface `#1E232E`, bright archival ink `#F2F2ED`, muted slate `#A1A7B3`, hairline borders `rgba(242, 242, 237, 0.14)`, crimson accent `#C81E1E`, and dark-ground accent ink `#F87171`.
+- **Visual System:** Night ink ground `#0A0B0E`, raised band `#0E1014`, surface `#13151B`, elevated surface `#1B1E26`, ink `#F5F4EF`, muted slate `#A3A9B5`, hairline lines `rgba(245, 244, 239, 0.08)`, crimson seal accent `#C81E1E`, and dark-ground accent ink `#FF6B5E` (see `DESIGN.md`).
 - **Voice:** Clear, plain-spoken engineering & game craft prose. Zero hype clichés, zero vanity counters, zero AI template ornaments.
 
 ## Evidence on Hand

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialRevealRow } from "@/components/ScrollPrimitives";
+import { FaqList } from "@/components/FaqList";
+import { SplitText } from "@/components/Kinetic";
+import { IntroReveal } from "@/components/ScrollPrimitives";
 import { SupportForm } from "@/components/SupportForm";
 import { siteConfig } from "@/data/site";
 import { VAULT_GHOST_DETAILS } from "@/data/catalog";
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 const FAQ_ITEMS = [
   {
     question: "How do I install Vault Ghost or Stack or Stop APK on Android?",
-    answer: `Download ${VAULT_GHOST_DETAILS.apkFileName} (${VAULT_GHOST_DETAILS.apkSize}) or StackOrStop-v1.0.1-release.apk (2.8 MB) directly from the Get apps catalog page. On Android 8.0 and newer, tap the APK file and allow "Install unknown apps" for your browser or file manager when prompted. Both games run 100% offline in portrait mode.`,
+    answer: `Download ${VAULT_GHOST_DETAILS.apkFileName} (${VAULT_GHOST_DETAILS.apkSize}) or StackOrStop-v1.0.1-release.apk (2.8 MB) directly from the catalog page. On Android 8.0 and newer, tap the APK file and allow "Install unknown apps" for your browser or file manager when prompted. Both games run 100% offline in portrait mode.`,
   },
   {
     question: "How can I verify that an APK build is genuinely signed by Zenkaimaster?",
@@ -32,107 +34,82 @@ const FAQ_ITEMS = [
   },
 ] as const;
 
-// support form and android apk troubleshooting documentation
+// support: contact routes, faq accordion, and the validated report form
 export default function SupportPage() {
   return (
-    <section className="bg-[var(--bg)] pt-12 pb-20 sm:pt-16 sm:pb-28">
-      <div className="page-wrap">
-        <div className="grid grid-cols-1 gap-6 pb-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <h1 className="type-display font-bold text-[var(--ink)]">
-              Support &amp; contact
-            </h1>
-          </div>
-          <div className="lg:col-span-5">
-            <p className="editorial-prose text-[17px] leading-relaxed text-[var(--muted)]">
-              Direct developer assistance for{" "}
-              <code className="code-token text-[15px] text-[var(--ink)]">
-                {siteConfig.packageNamespace}
-              </code>{" "}
-              releases, bug reports, APK signature questions, and Uptodown store
-              verification.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-          <EditorialRevealRow className="lg:col-span-7">
-            <SupportForm />
-          </EditorialRevealRow>
-
-          <div id="apk-faq" className="flex flex-col gap-6 lg:col-span-5">
-            <EditorialRevealRow delay={0.05}>
-              <div className="bg-[var(--surface)] p-6">
-                <h2 className="editorial-heading text-xl font-semibold text-[var(--ink)]">
-                  Direct publisher channels
-                </h2>
-                <dl className="mt-4 flex flex-col gap-3.5 text-[15px]">
-                  <div>
-                    <dt className="text-[13px] text-[var(--muted)]">Support email</dt>
-                    <dd className="mt-0.5">
-                      <a
-                        href={`mailto:${siteConfig.supportEmail}`}
-                        className="editorial-link font-semibold text-[var(--ink)]"
-                      >
-                        {siteConfig.supportEmail}
-                      </a>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[13px] text-[var(--muted)]">Uptodown developer handle</dt>
-                    <dd className="mt-0.5">
-                      {siteConfig.uptodownProfileUrl ? (
-                        <a
-                          href={siteConfig.uptodownProfileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="editorial-link font-semibold text-[var(--ink)]"
-                        >
-                          {siteConfig.uptodownHandle}
-                        </a>
-                      ) : (
-                        <code className="code-token font-semibold text-[var(--ink)]">
-                          {siteConfig.uptodownHandle}
-                        </code>
-                      )}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[13px] text-[var(--muted)]">Privacy policy</dt>
-                    <dd className="mt-0.5">
-                      <Link href="/privacy" className="editorial-link font-semibold text-[var(--ink)]">
-                        Read Zenkaimaster Privacy Policy
-                      </Link>
-                    </dd>
-                  </div>
-                </dl>
+    <div className="pb-[clamp(6rem,12vw,10rem)]">
+      <header className="page-wrap pt-[calc(var(--header-h)+3rem)] sm:pt-[calc(var(--header-h)+5rem)]">
+        <SplitText
+          as="h1"
+          trigger="intro"
+          text={"Talk to\nthe developer"}
+          className="type-poster text-[clamp(4rem,12vw,11rem)] text-[var(--ink)]"
+        />
+        <IntroReveal delay={0.25}>
+          <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[var(--line)] pt-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="text-[13px] text-[var(--faint)]">Email</p>
+              <a
+                href={`mailto:${siteConfig.supportEmail}`}
+                className="link-draw editorial-heading mt-2 inline-block text-[clamp(1.6rem,4vw,3.25rem)] leading-tight font-semibold break-all text-[var(--ink)]"
+              >
+                {siteConfig.supportEmail}
+              </a>
+            </div>
+            <dl className="grid grid-cols-2 gap-6 text-[15px] lg:col-span-4 lg:col-start-9">
+              <div>
+                <dt className="text-[13px] text-[var(--faint)]">Uptodown</dt>
+                <dd className="mt-2 text-[var(--ink)]">
+                  {siteConfig.uptodownProfileUrl ? (
+                    <a
+                      href={siteConfig.uptodownProfileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="editorial-link"
+                    >
+                      <code className="code-token">{siteConfig.uptodownHandle}</code>
+                    </a>
+                  ) : (
+                    <code className="code-token">{siteConfig.uptodownHandle}</code>
+                  )}
+                </dd>
               </div>
-            </EditorialRevealRow>
-
-            <EditorialRevealRow delay={0.1}>
-              <div className="bg-[var(--surface)] p-6">
-                <h2 className="editorial-heading text-2xl font-semibold tracking-[-0.02em] text-[var(--ink)]">
-                  Android APK &amp; Save FAQ
-                </h2>
-                <div className="mt-6 flex flex-col gap-7">
-                  {FAQ_ITEMS.map((item, idx) => (
-                    <EditorialRevealRow key={item.question} delay={idx * 0.04}>
-                      <div>
-                        <h3 className="editorial-heading text-[17px] font-semibold leading-snug text-[var(--ink)]">
-                          {item.question}
-                        </h3>
-                        <p className="mt-2 text-[15px] leading-relaxed text-[var(--muted)]">
-                          {item.answer}
-                        </p>
-                      </div>
-                    </EditorialRevealRow>
-                  ))}
-                </div>
+              <div>
+                <dt className="text-[13px] text-[var(--faint)]">Covers</dt>
+                <dd className="mt-2 text-[var(--ink)]">
+                  <code className="code-token">{siteConfig.packageNamespace}</code>
+                </dd>
               </div>
-            </EditorialRevealRow>
+              <div className="col-span-2">
+                <dt className="text-[13px] text-[var(--faint)]">Privacy</dt>
+                <dd className="mt-2">
+                  <Link href="/privacy" className="link-draw text-[var(--ink)]">
+                    Read the privacy policy
+                  </Link>
+                </dd>
+              </div>
+            </dl>
           </div>
-        </div>
+        </IntroReveal>
+      </header>
+
+      <div className="page-wrap mt-24 grid grid-cols-1 gap-20 lg:mt-32 lg:grid-cols-12 lg:gap-10">
+        <section aria-labelledby="support-form-heading" className="lg:col-span-6">
+          <SupportForm />
+        </section>
+
+        <section id="apk-faq" aria-labelledby="faq-title" className="scroll-mt-28 lg:col-span-5 lg:col-start-8">
+          <h2 id="faq-title" className="type-h3 text-[var(--ink)]">
+            Installing and saves
+          </h2>
+          <p className="mt-3 text-[15px] text-[var(--muted)]">
+            Installing APKs, checking signatures, and where your saves live.
+          </p>
+          <div className="mt-8">
+            <FaqList items={FAQ_ITEMS} />
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }

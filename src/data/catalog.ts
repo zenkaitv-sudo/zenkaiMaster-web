@@ -1,7 +1,7 @@
 import { siteConfig } from "@/data/site";
 
 export type AppCategory = "Games" | "Reading";
-export type ReleaseStatus = "Released" | "In Development";
+export type ReleaseStatus = "Released" | "Coming Soon" | "In Development";
 
 export interface AppScreenshot {
   readonly src: string;
@@ -23,6 +23,8 @@ export interface ZenkaiApp {
   readonly status: ReleaseStatus;
   readonly apkSize: string | null;
   readonly apkDownloadUrl?: string | null;
+  /** browser build of the same game, served from public/play */
+  readonly playUrl?: string | null;
   readonly sha256?: string | null;
   readonly uptodownUrl?: string | null;
   readonly permissions: readonly string[];
@@ -182,6 +184,7 @@ export const ZENKAI_CATALOG: readonly ZenkaiApp[] = [
     status: "Released",
     apkSize: "542 KB",
     apkDownloadUrl: siteConfig.vaultGhostApkPath,
+    playUrl: "/play/vault-ghost/index.html",
     sha256: VAULT_GHOST_DETAILS.sha256,
     uptodownUrl: siteConfig.vaultGhostUptodownUrl,
     permissions: ["android.permission.VIBRATE"],
@@ -254,6 +257,7 @@ export const ZENKAI_CATALOG: readonly ZenkaiApp[] = [
     status: "Released",
     apkSize: "2.8 MB",
     apkDownloadUrl: siteConfig.stackOrStopApkPath,
+    playUrl: "/play/stack-or-stop/index.html",
     sha256: "D3:FB:82:CD:74:BD:5D:DE:DF:46:F1:C6:78:A2:18:7C:46:58:3A:D5:94:3D:98:D0:C6:9E:60:A9:4B:F6:8D:B5",
     uptodownUrl: siteConfig.stackOrStopUptodownUrl,
     permissions: ["android.permission.VIBRATE"],
@@ -383,6 +387,36 @@ export const ZENKAI_CATALOG: readonly ZenkaiApp[] = [
       "Vertical webtoon scroll and horizontal page-flip reader with Data Saver option",
       "Local chapter downloads via AsyncStorage for disconnected reading",
       "Library shelves (Reading, Plan to Read, Completed), streaks, and Safe Mode toggle",
+    ],
+  },
+  {
+    id: "frostpine-plow",
+    name: "Frostpine Plow",
+    subtitle: "Cozy 3D Snow-Plowing Game",
+    category: "Games",
+    packageId: "com.frostpine.plow",
+    version: "1.0",
+    platform: "Android 8.0+ (landscape)",
+    sdkRange: "minSdk 26 / targetSdk 37",
+    status: "Coming Soon",
+    apkSize: "2.3 MB",
+    apkDownloadUrl: null,
+    sha256: null,
+    uptodownUrl: siteConfig.frostpinePlowUptodownUrl,
+    permissions: ["android.permission.INTERNET", "android.permission.VIBRATE"],
+    privacySummary:
+      "Plays fully offline from files inside the app. No ads, no in-app purchases, no account and no data collection; progress stays on the device.",
+    summary:
+      "Cozy 3D snow-plowing game across 20 towns in one open world. Drive a red plow truck, clear snowy streets and chain drift combos, then park, explore on foot in third- or first-person view, and bargain with villagers over everyday chores through day, night and seven kinds of weather.",
+    detailRoute: null,
+    icon: "/images/frostpine-plow/app_icon_512.webp",
+    featureGraphic: "/images/frostpine-plow/feature_graphic.svg",
+    screenshots: [],
+    highlights: [
+      "20 towns in one open world, from alpine villages to harbors, canals and canyons",
+      "Day and night cycle with winter, blizzard, monsoon, autumn, spring, summer and aurora weather",
+      "Fuel, warmth, food and energy to manage, with garages and cafés along the way",
+      "Truck upgrades, paint jobs and gadgets like the salt spreader, plus Levels, Free Play, Race and Endless modes",
     ],
   },
 ];

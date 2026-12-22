@@ -30,7 +30,7 @@ export function CopyChecksumButton({
       <button
         type="button"
         onClick={handleCopy}
-        className="press-target inline-flex min-h-10 items-center gap-2 rounded-[2px] bg-[var(--surface)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-strong)]"
+        className="press-target inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[rgba(245,244,239,0.03)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--ink)] hover:border-[rgba(245,244,239,0.32)] hover:bg-[rgba(245,244,239,0.07)]"
       >
         {status === "copied" ? (
           <Check size={14} className="text-[var(--success)]" aria-hidden="true" />

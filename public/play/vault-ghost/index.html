@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Vault Ghost</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- top orthodox tactical status bar -->
+        <div id="hud" class="hud hidden">
+            <div class="hud-bar">
+                <div class="hud-cell hud-stage">
+                    <span id="hudLevel" class="hud-val">LVL 1</span>
+                    <span id="hudDiff" class="diff-tag diff-easy">EASY</span>
+                </div>
+                <div class="hud-cell hud-keys">
+                    <span class="hud-key-lbl">KEYS</span>
+                    <span id="hudKeys" class="hud-val gold">0/1</span>
+                </div>
+                <div class="hud-cell hud-time">
+                    <span id="hudTimer" class="timer-val">01:00</span>
+                </div>
+                <div class="hud-actions">
+                    <button id="btnMute" class="hud-btn" aria-label="Cycle audio">BGM</button>
+                    <button id="btnPause" class="hud-btn hud-pause-btn" aria-label="Pause game"><svg class="pause-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+                </div>
+            </div>
+            <div id="stealthStatus" class="stealth-strip">IN SHADOW</div>
+        </div>
+
+        <!-- welcome screen overlay -->
+        <div id="welcomeOverlay" class="welcome-screen">
+            <div class="welcome-top">
+                <div class="welcome-kicker">STEALTH INFILTRATION</div>
+                <h1 class="welcome-title">VAULT GHOST</h1>
+                <div class="title-rule"></div>
+                <p class="welcome-sub">Outsmart Wardens, drones, bosses, cameras, and lasers across 100 stages, Daily Heist, and Endless Vault.</p>
+            </div>
+
+            <div class="welcome-bottom">
+                <button id="btnWelcomeStart" class="welcome-start-btn">START MISSIONS</button>
+                <button id="btnWelcomeContinue" class="welcome-quick-btn">QUICK PLAY STAGE 1</button>
+                <div class="welcome-tri">
+                    <button id="btnWelcomeDaily" class="welcome-sub-btn gold-btn">DAILY HEIST</button>
+                    <button id="btnWelcomeEndless" class="welcome-sub-btn">ENDLESS</button>
+                    <button id="btnWelcomeArmory" class="welcome-sub-btn">ARMORY</button>
+                </div>
+                <div class="welcome-duo">
+                    <button id="btnWelcomeHowTo" class="welcome-sub-btn">GUIDE</button>
+                    <button id="btnWelcomeSettings" class="welcome-sub-btn">SETTINGS</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- level select panel overlay -->
+        <div id="menuOverlay" class="overlay hidden">
+            <div class="panel-shell">
+                <div class="panel-header">
+                    <button id="btnBackWelcome" class="back-btn" aria-label="Back to welcome">BACK</button>
+                    <div class="panel-title-wrap">
+                        <h2 class="panel-title">MISSION SELECT</h2>
+                        <span class="panel-sub">100 Infiltration Stages</span>
+                    </div>
+                    <button id="btnFreePlay" class="free-btn">FREE: OFF</button>
+                </div>
+
+                <div class="campaign-card">
+                    <div class="campaign-top">
+                        <div class="stat-col">
+                            <span class="stat-label">CLEARED</span>
+                            <span id="menuBestLevel" class="stat-value">0 / 100</span>
+                        </div>
+                        <div class="stat-col">
+                            <span class="stat-label">COINS</span>
+                            <span id="menuCoins" class="stat-value gold-txt">0</span>
+                        </div>
+                        <div class="stat-col right">
+                            <span class="stat-label">STARS</span>
+                            <div class="stars-summary">
+                                <svg class="star-svg lit" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                                <span id="menuTotalStars" class="stat-value">0 / 300</span>
+                            </div>
+                        </div>
+                        <button id="btnMenuArmory" class="armory-tab-btn">ARMORY</button>
+                    </div>
+                    <div class="progress-track">
+                        <div id="campaignProgressBar" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="tier-bar">
+                    <button class="tier-btn tier-easy active" data-tier="easy">
+                        <span class="tier-name">EASY</span>
+                        <span class="tier-range">1 - 20</span>
+                    </button>
+                    <button class="tier-btn tier-moderate" data-tier="moderate">
+                        <span class="tier-name">MOD</span>
+                        <span class="tier-range">21 - 55</span>
+                    </button>
+                    <button class="tier-btn tier-hard" data-tier="hard">
+                        <span class="tier-name">HARD</span>
+                        <span class="tier-range">56 - 95</span>
+                    </button>
+                    <button class="tier-btn tier-veryhard" data-tier="veryhard">
+                        <span class="tier-name">V.HARD</span>
+                        <span class="tier-range">96 - 100</span>
+                    </button>
+                </div>
+
+                <div id="stagePreview" class="stage-preview">
+                    <div class="stage-thumb">
+                        <img src="stage_thumb.jpg" alt="Stage preview" class="stage-thumb-img">
+                    </div>
+                    <div class="stage-meta">
+                        <div class="stage-meta-top">
+                            <span id="previewTitle" class="preview-title">Stage 1 - First Shadow</span>
+                            <span id="previewDiff" class="diff-tag diff-easy">EASY</span>
+                        </div>
+                        <div id="previewStats" class="preview-stats">1 Guard - 1 Key - 50s</div>
+                        <div id="previewCriteria" class="preview-criteria">3-Star Goal: 25s+ left and never spotted</div>
+                    </div>
+                </div>
+
+                <div id="levelGrid" class="level-grid"></div>
+
+                <button id="btnPlay" class="primary-btn launch-btn">PLAY STAGE 1</button>
+            </div>
+        </div>
+
+        <!-- armory skins and gadget upgrades overlay -->
+        <div id="armoryOverlay" class="overlay hidden">
+            <div class="panel-shell">
+                <div class="panel-header">
+                    <button id="btnBackArmory" class="back-btn">BACK</button>
+                    <div class="panel-title-wrap">
+                        <h2 class="panel-title">SHADOW ARMORY</h2>
+                        <span class="panel-sub">Suits and tactical gadget upgrades</span>
+                    </div>
+                    <div class="armory-wallet">
+                        <span id="armoryCoins" class="wallet-coins">0 C</span>
+                        <span id="armoryStars" class="wallet-stars">0 S</span>
+                    </div>
+                </div>
+
+                <div class="armory-tabs">
+                    <button id="tabSuits" class="armory-tab active">NYX SUITS (STARS)</button>
+                    <button id="tabUpgrades" class="armory-tab">GADGET LAB (COINS)</button>
+                </div>
+
+                <div id="skinList" class="skin-list"></div>
+                <div id="upgradeList" class="skin-list hidden"></div>
+
+                <button id="btnDoneArmory" class="primary-btn launch-btn">DONE</button>
+            </div>
+        </div>
+
+        <!-- pause overlay -->
+        <div id="pauseOverlay" class="overlay hidden">
+            <div class="card compact">
+                <div class="modal-banner banner-neutral">MISSION PAUSED</div>
+                <p id="pauseLevelLabel" class="game-sub">Level 1</p>
+                <div id="pauseCriteriaList" class="criteria-box"></div>
+                <button id="btnResume" class="primary-btn">RESUME</button>
+                <button id="btnHowToPause" class="secondary-btn">HOW TO PLAY</button>
+                <button id="btnRestartPause" class="secondary-btn">RESTART STAGE</button>
+                <button id="btnMenuPause" class="ghost-btn">MISSION SELECT</button>
+            </div>
+        </div>
+
+        <!-- how to play field manual overlay -->
+        <div id="howToOverlay" class="overlay hidden">
+            <div class="panel-shell">
+                <div class="panel-header">
+                    <button id="btnBackHowTo" class="back-btn">BACK</button>
+                    <div class="panel-title-wrap">
+                        <h2 class="panel-title">FIELD MANUAL</h2>
+                        <span class="panel-sub">Controls, gadgets and stealth rules</span>
+                    </div>
+                    <span class="manual-badge">OPS</span>
+                </div>
+
+                <div class="manual-scroll">
+                    <div class="guide-grid">
+                        <div class="guide-card wide">
+                            <div class="guide-title">1. MOVE &amp; STEER</div>
+                            <canvas class="guide-canvas wide-canvas" data-guide="0"></canvas>
+                            <div class="guide-cap">Drag pad to steer • Tap floor to auto-path</div>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-title">2. COVER</div>
+                            <canvas class="guide-canvas" data-guide="1"></canvas>
+                            <div class="guide-cap">Crates, bushes &amp; lockers hide</div>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-title">3. BACK-STUN</div>
+                            <canvas class="guide-canvas" data-guide="2"></canvas>
+                            <div class="guide-cap">Sneak behind -&gt; tap STUN</div>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-title">4. DECOY PING</div>
+                            <canvas class="guide-canvas" data-guide="3"></canvas>
+                            <div class="guide-cap">Lure patrols away</div>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-title">5. SMOKE BOMB</div>
+                            <canvas class="guide-canvas" data-guide="4"></canvas>
+                            <div class="guide-cap">Hide in open halls</div>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-title">6. NOISE FLOOR</div>
+                            <canvas class="guide-canvas" data-guide="5"></canvas>
+                            <div class="guide-cap">Drag slow on glass/water</div>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-title">7. HACK &amp; DUCTS</div>
+                            <canvas class="guide-canvas" data-guide="6"></canvas>
+                            <div class="guide-cap">Shut traps • Warp rooms</div>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-title">8. DRONE &amp; BOSS</div>
+                            <canvas class="guide-canvas" data-guide="7"></canvas>
+                            <div class="guide-cap">Avoid sonar &amp; twin beams</div>
+                        </div>
+                        <div class="guide-card">
+                            <div class="guide-title">9. KEYS &amp; EXIT</div>
+                            <canvas class="guide-canvas" data-guide="8"></canvas>
+                            <div class="guide-cap">Grab keys -&gt; Escape fast</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btnDoneHowTo" class="primary-btn launch-btn">DONE</button>
+            </div>
+        </div>
+
+        <!-- settings and about overlay -->
+        <div id="settingsOverlay" class="overlay hidden">
+            <div class="panel-shell settings-shell">
+                <div class="panel-header">
+                    <button id="btnBackSettings" class="back-btn">BACK</button>
+                    <div class="panel-title-wrap">
+                        <h2 class="panel-title">SETTINGS & ABOUT</h2>
+                        <span class="panel-sub">Audio, haptics and offline privacy</span>
+                    </div>
+                    <span class="manual-badge">SYS</span>
+                </div>
+
+                <div class="manual-scroll">
+                    <div class="manual-section">
+                        <div class="manual-heading">AUDIO MODE</div>
+                        <div class="audio-seg" role="group" aria-label="Audio Mode">
+                            <button id="optAudioBgm" class="seg-btn" data-audio="bgm">BGM + SFX</button>
+                            <button id="optAudioSfx" class="seg-btn" data-audio="sfx">SFX ONLY</button>
+                            <button id="optAudioOff" class="seg-btn" data-audio="off">MUTED</button>
+                        </div>
+                    </div>
+
+                    <div class="manual-section">
+                        <div class="manual-heading">HAPTIC VIBRATION</div>
+                        <div class="setting-row">
+                            <div class="setting-copy">
+                                <div class="setting-title">Tactile Feedback</div>
+                                <div class="setting-desc">Subtle vibration on pickups, stuns, and alerts.</div>
+                            </div>
+                            <button id="btnToggleHaptics" class="toggle-pill on">ON</button>
+                        </div>
+                    </div>
+
+                    <div class="manual-section">
+                        <div class="manual-heading">SAVE DATA</div>
+                        <div class="setting-desc">Clears unlocked stages, stars, S-Ranks, coins, suits, and gadget upgrades.</div>
+                        <button id="btnResetProgress" class="danger-btn">RESET CAMPAIGN PROGRESS</button>
+                    </div>
+
+                    <div class="manual-section about-box">
+                        <div class="manual-heading">ABOUT & PRIVACY</div>
+                        <div class="about-title">Vault Ghost v1.0.0</div>
+                        <div class="about-copy">100% offline. Zero ads, zero tracking, zero data collected.</div>
+                    </div>
+                </div>
+
+                <button id="btnDoneSettings" class="primary-btn launch-btn">DONE</button>
+            </div>
+        </div>
+
+        <!-- caught overlay -->
+        <div id="caughtOverlay" class="overlay hidden">
+            <div class="card compact">
+                <div class="modal-banner banner-danger">SPOTTED - MISSION FAILED</div>
+                <h2 class="overlay-title">CAUGHT IN THE LIGHT</h2>
+                <p id="caughtReason" class="game-sub">A Warden spotted Nyx and fired a stun shot.</p>
+                <button id="btnRetry" class="primary-btn">TRY AGAIN</button>
+                <button id="btnMenuCaught" class="ghost-btn">MISSION SELECT</button>
+            </div>
+        </div>
+
+        <!-- win overlay -->
+        <div id="winOverlay" class="overlay hidden">
+            <div class="card compact win-card">
+                <div class="modal-banner banner-success">VAULT ESCAPED</div>
+                <div class="win-title-row">
+                    <h2 class="overlay-title">STAGE CLEAR</h2>
+                    <span id="winSRank" class="s-rank-tag hidden">S-RANK</span>
+                </div>
+                <div id="winStars" class="stars-row"></div>
+                <p id="winSummary" class="game-sub">Clean stealth run.</p>
+                <div id="winCriteriaList" class="criteria-box"></div>
+                <button id="btnNextLevel" class="primary-btn">NEXT STAGE</button>
+                <button id="btnReplayWin" class="secondary-btn">REPLAY</button>
+                <button id="btnMenuWin" class="ghost-btn">MISSION SELECT</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        // website embed only: keep arrow keys and space inside the game instead of scrolling the host page
+        window.addEventListener("keydown", function (e) {
+            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].indexOf(e.key) !== -1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
