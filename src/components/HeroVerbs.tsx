@@ -12,7 +12,7 @@ import {
 } from "motion/react";
 import { Magnetic } from "@/components/Kinetic";
 import { useIntroActive } from "@/components/MotionProvider";
-import { RollLabel, StatusText, getAppDestination, getAppWorld } from "@/components/ui";
+import { StatusText, getAppDestination, getAppWorld } from "@/components/ui";
 import { ZENKAI_CATALOG } from "@/data/catalog";
 import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
@@ -283,12 +283,12 @@ export function HeroVerbs() {
           <div className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:col-start-8 lg:justify-end">
             <Magnetic>
               <Link href="/games/vault-ghost" className="btn btn-primary">
-                <RollLabel>Play Vault Ghost</RollLabel>
+                Play Vault Ghost
               </Link>
             </Magnetic>
             <Magnetic>
               <Link href="/apps" className="btn btn-ghost">
-                <RollLabel>All releases</RollLabel>
+                All releases
               </Link>
             </Magnetic>
           </div>

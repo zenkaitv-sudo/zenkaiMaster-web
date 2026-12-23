@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { z } from "zod";
 import { AlertCircle, Check, Copy, Mail } from "lucide-react";
-import { RollLabel } from "@/components/ui";
 import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
 
@@ -435,7 +434,7 @@ export function SupportForm() {
 
         <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
           <button type="submit" className="btn btn-primary">
-            <RollLabel>Prepare support email</RollLabel>
+            Prepare support email
           </button>
           <a
             href={`mailto:${siteConfig.supportEmail}`}

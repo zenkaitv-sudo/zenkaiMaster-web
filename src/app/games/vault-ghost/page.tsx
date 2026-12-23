@@ -13,7 +13,7 @@ import { PhoneStory, type StoryStep } from "@/components/PhoneStory";
 import { PlayableGame } from "@/components/PlayableGame";
 import { DownloadOptions, ReleaseDetails } from "@/components/ReleaseBlocks";
 import { IntroReveal, ScrollPrintParallax } from "@/components/ScrollPrimitives";
-import { RollLabel, getAppWorld } from "@/components/ui";
+import { getAppWorld } from "@/components/ui";
 import { GadgetRows, MilestoneTrack, SuitTrack, TierBar } from "@/components/VaultGhostSystems";
 import { siteConfig } from "@/data/site";
 import { VAULT_GHOST_DETAILS, ZENKAI_CATALOG } from "@/data/catalog";
@@ -137,7 +137,7 @@ export default function VaultGhostPage() {
                       className="btn btn-primary"
                     >
                       <Download size={17} aria-hidden="true" />
-                      <RollLabel>{`Download APK, ${VAULT_GHOST_DETAILS.apkSize}`}</RollLabel>
+                      <span>Download APK, {VAULT_GHOST_DETAILS.apkSize}</span>
                     </a>
                   </Magnetic>
                   {siteConfig.vaultGhostUptodownUrl && (
@@ -147,12 +147,12 @@ export default function VaultGhostPage() {
                       rel="noopener noreferrer"
                       className="btn btn-ghost"
                     >
-                      <RollLabel>Get it on Uptodown</RollLabel>
+                      <span>Get it on Uptodown</span>
                       <ExternalLink size={15} aria-hidden="true" />
                     </a>
                   )}
                   <Link href="#play" className="btn btn-ghost">
-                    <RollLabel>Play in your browser</RollLabel>
+                    Play in your browser
                   </Link>
                 </div>
               </IntroReveal>

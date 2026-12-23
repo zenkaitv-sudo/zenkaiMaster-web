@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { ZenkaiLogoMark } from "@/components/ZenkaiLogo";
-import { RollLabel, StatusText, getAppDestination, getAppWorld } from "@/components/ui";
+import { StatusText, getAppDestination, getAppWorld } from "@/components/ui";
 import { ZENKAI_CATALOG } from "@/data/catalog";
 import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
@@ -180,7 +180,7 @@ export function SiteHeader() {
                           className="h-1.5 w-1.5 rounded-[1px] bg-[var(--accent)]"
                         />
                       )}
-                      <RollLabel>{item.label}</RollLabel>
+                      <span className="link-draw pb-0.5">{item.label}</span>
                     </Link>
                   </li>
                 );
@@ -194,7 +194,7 @@ export function SiteHeader() {
               onClick={() => setMenuOpen(false)}
               className="btn btn-light btn-sm hidden lg:inline-flex"
             >
-              <RollLabel>Downloads</RollLabel>
+              Downloads
             </Link>
             <button
               type="button"

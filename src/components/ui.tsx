@@ -206,23 +206,6 @@ export function getAppByRoute(route: string): ZenkaiApp | undefined {
   return ZENKAI_CATALOG.find((app) => app.detailRoute === route);
 }
 
-interface RollLabelProps {
-  readonly children: string;
-  readonly className?: string;
-}
-
-// label that rolls up on hover of its parent link or button
-export function RollLabel({ children, className }: RollLabelProps) {
-  return (
-    <span className={cn("roll", className)}>
-      <span className="roll-track">
-        <span>{children}</span>
-        <span aria-hidden="true">{children}</span>
-      </span>
-    </span>
-  );
-}
-
 interface StatusTextProps {
   readonly status: ReleaseStatus;
   readonly className?: string;

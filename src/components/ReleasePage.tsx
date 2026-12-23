@@ -7,7 +7,7 @@ import { PlayableGame } from "@/components/PlayableGame";
 import { DownloadOptions, ReleaseDetails } from "@/components/ReleaseBlocks";
 import { IntroReveal, ScrollPrintParallax } from "@/components/ScrollPrimitives";
 import { Snowfall } from "@/components/Snowfall";
-import { RollLabel, StatusText, getAppWorld } from "@/components/ui";
+import { StatusText, getAppWorld } from "@/components/ui";
 import type { ZenkaiApp } from "@/data/catalog";
 
 const hexToRgb = (hex: string) => {
@@ -108,7 +108,7 @@ export function ReleasePage({ app }: ReleasePageProps) {
                     <Magnetic>
                       <a href={app.apkDownloadUrl} download className="btn btn-primary">
                         <Download size={17} aria-hidden="true" />
-                        <RollLabel>{`Download APK, ${app.apkSize}`}</RollLabel>
+                        <span>Download APK, {app.apkSize}</span>
                       </a>
                     </Magnetic>
                   )}
@@ -120,14 +120,14 @@ export function ReleasePage({ app }: ReleasePageProps) {
                         rel="noopener noreferrer"
                         className={app.apkDownloadUrl ? "btn btn-ghost" : "btn btn-primary"}
                       >
-                        <RollLabel>Get it on Uptodown</RollLabel>
+                        Get it on Uptodown
                       </a>
                     </Magnetic>
                   )}
                   {app.playUrl && (
                     <Link href="#play" className="btn btn-ghost">
                       <Play size={15} fill="currentColor" aria-hidden="true" />
-                      <RollLabel>Play in your browser</RollLabel>
+                      <span>Play in your browser</span>
                     </Link>
                   )}
                 </div>

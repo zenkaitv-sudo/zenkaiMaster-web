@@ -7,7 +7,7 @@ import { motion, useScroll, useTransform, type MotionValue } from "motion/react"
 import { ArrowUpRight, Download } from "lucide-react";
 import { Magnetic } from "@/components/Kinetic";
 import { Snowfall } from "@/components/Snowfall";
-import { RollLabel, StatusText, getAppDestination, getAppWorld } from "@/components/ui";
+import { StatusText, getAppDestination, getAppWorld } from "@/components/ui";
 import { ZENKAI_CATALOG, type ZenkaiApp } from "@/data/catalog";
 
 // must match the `stack` custom variant in globals.css
@@ -139,18 +139,18 @@ function Chapter({ app, index, total, progress, stackMode }: ChapterProps) {
                       href={destination}
                       className="btn btn-light"
                     >
-                      <RollLabel>{`Explore ${app.name}`}</RollLabel>
+                      <span>Explore {app.name}</span>
                     </Link>
                   </Magnetic>
                   {app.apkDownloadUrl && (
                     <a href={app.apkDownloadUrl} download className="btn btn-ghost">
                       <Download size={16} aria-hidden="true" />
-                      <RollLabel>{`APK ${app.apkSize ?? ""}`.trim()}</RollLabel>
+                      <span>APK {app.apkSize}</span>
                     </a>
                   )}
                   {app.uptodownUrl && (
                     <a href={app.uptodownUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                      <RollLabel>Uptodown</RollLabel>
+                      <span>Uptodown</span>
                       <ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   )}

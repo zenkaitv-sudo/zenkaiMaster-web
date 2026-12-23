@@ -172,9 +172,17 @@ body {
     color: var(--muted);
   }
 
-  /* pill buttons */
+  /* pill buttons: on hover a fill grows out of the exact point the cursor came in
+     (ButtonFx sets --btn-x/--btn-y/--btn-size) and shrinks back toward where it left */
   .btn {
+    --btn-x: 50%;
+    --btn-y: 50%;
+    --btn-size: 30rem;
+    --btn-fill: var(--ink);
+    --btn-fill-ink: #0A0B0E;
     position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -190,9 +198,28 @@ body {
     -webkit-tap-highlight-color: transparent;
     transition:
       transform var(--t-press) var(--curve-out),
-      background-color var(--t-hover) ease,
-      border-color var(--t-hover) ease,
-      color var(--t-hover) ease;
+      border-color 400ms var(--curve-expo),
+      color 360ms var(--curve-expo) 60ms;
+  }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline-start: var(--btn-x);
+    inset-block-start: var(--btn-y);
+    width: var(--btn-size);
+    height: var(--btn-size);
+    border-radius: 999px;
+    background-color: var(--btn-fill);
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 650ms var(--curve-expo);
+  }
+
+  .btn svg {
+    flex-shrink: 0;
+    transition: transform 450ms var(--curve-expo);
   }
 
   .btn-sm {
@@ -207,6 +234,8 @@ body {
   }
 
   .btn-light {
+    --btn-fill: var(--accent);
+    --btn-fill-ink: #FFFFFF;
     background-color: var(--ink);
     color: var(--bg);
   }
@@ -217,17 +246,29 @@ body {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
+    .btn:hover {
+      color: var(--btn-fill-ink);
     }
 
-    .btn-light:hover {
-      background-color: #FFFFFF;
+    .btn:hover::before {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .btn:hover svg {
+      transform: translateY(-1px) scale(1.12);
     }
 
     .btn-ghost:hover {
       border-color: var(--ink);
     }
+  }
+
+  .btn:focus-visible {
+    color: var(--btn-fill-ink);
+  }
+
+  .btn:focus-visible::before {
+    transform: translate(-50%, -50%) scale(1);
   }
 
   .btn:active {
@@ -258,28 +299,6 @@ body {
 
   .icon-btn:disabled {
     opacity: 0.35;
-  }
-
-  /* hover label that rolls up and is replaced by an identical copy from below */
-  .roll {
-    display: inline-flex;
-    overflow: hidden;
-    height: 1.25em;
-    line-height: 1.25em;
-    vertical-align: top;
-  }
-
-  .roll-track {
-    display: flex;
-    flex-direction: column;
-    transition: transform 520ms var(--curve-expo);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    :is(a, button):hover .roll-track,
-    .roll-host:hover .roll-track {
-      transform: translateY(-50%);
-    }
   }
 
   /* underline drawing in from the left on hover */
@@ -375,6 +394,29 @@ body {
     -webkit-background-clip: text;
     background-clip: text;
     user-select: none;
+  }
+
+  /* crimson light clipped to the wordmark's glyphs, centred on the cursor (WordmarkGlow sets --mx/--my) */
+  .wordmark-glow {
+    --mx: -9999px;
+    --my: -9999px;
+    background: radial-gradient(
+      circle clamp(80px, 11vw, 210px) at var(--mx) var(--my),
+      #FF6A5E 0%,
+      #E0241B 28%,
+      rgba(200, 30, 30, 0.55) 55%,
+      rgba(200, 30, 30, 0) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    filter: drop-shadow(0 0 22px rgba(224, 36, 27, 0.55));
+    transition: opacity 450ms var(--curve-out);
+  }
+
+  .wordmark-glow[data-active] {
+    opacity: 1;
   }
 
   .washi-overlay {
@@ -592,9 +634,10 @@ dialog::backdrop {
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
+  .btn::before,
+  .btn svg,
   .icon-btn,
   .press-target,
-  .roll-track,
   .link-draw,
   .editorial-link,
   .studio-input {

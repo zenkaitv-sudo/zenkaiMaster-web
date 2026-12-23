@@ -169,11 +169,11 @@ interface MagneticProps {
   readonly className?: string;
 }
 
-// pulls its child toward a fine pointer, springing home on leave
-export function Magnetic({ children, strength = 0.3, className }: MagneticProps) {
+// gently pulls its child toward a fine pointer and eases home on leave, without overshoot
+export function Magnetic({ children, strength = 0.14, className }: MagneticProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const x = useSpring(0, { stiffness: 220, damping: 16, mass: 0.4 });
-  const y = useSpring(0, { stiffness: 220, damping: 16, mass: 0.4 });
+  const x = useSpring(0, { stiffness: 260, damping: 30, mass: 0.5 });
+  const y = useSpring(0, { stiffness: 260, damping: 30, mass: 0.5 });
 
   const handleMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const node = ref.current;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ReplayIntroButton } from "@/components/ReplayIntroButton";
+import { WordmarkGlow } from "@/components/WordmarkGlow";
 import { ZenkaiLogoMark } from "@/components/ZenkaiLogo";
 import { ZENKAI_CATALOG } from "@/data/catalog";
 import { siteConfig } from "@/data/site";
@@ -103,9 +103,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <p aria-hidden="true" className="mega-wordmark mt-16 -mb-[0.06em] md:mt-24">
-          {siteConfig.organizationName}
-        </p>
+        <WordmarkGlow text={siteConfig.organizationName} className="mt-16 md:mt-24" />
 
         <div className="flex flex-col gap-3 border-t border-[var(--line)] py-6 text-[13px] text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
           <p>
@@ -114,12 +112,6 @@ export function SiteFooter() {
               {siteConfig.studioMarkJp}
             </span>
           </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <ReplayIntroButton />
-            <p>
-              <code className="code-token text-[var(--ink)]">{siteConfig.domainUrl}</code>
-            </p>
-          </div>
         </div>
       </div>
     </footer>

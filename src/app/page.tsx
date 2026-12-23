@@ -14,7 +14,6 @@ import {
   type ScrollWordToken,
 } from "@/components/Kinetic";
 import { EditorialRevealRow, ScrollPrintParallax } from "@/components/ScrollPrimitives";
-import { RollLabel } from "@/components/ui";
 import { siteConfig } from "@/data/site";
 import { VAULT_GHOST_DETAILS, ZENKAI_CATALOG } from "@/data/catalog";
 
@@ -348,11 +347,11 @@ export default function HomePage() {
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Magnetic>
               <Link href="/support" className="btn btn-primary">
-                <RollLabel>Contact support</RollLabel>
+                Contact support
               </Link>
             </Magnetic>
             <Link href="/support#apk-faq" className="btn btn-ghost">
-              <RollLabel>APK install help</RollLabel>
+              APK install help
             </Link>
           </div>
         </div>
