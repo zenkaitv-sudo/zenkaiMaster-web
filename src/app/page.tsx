@@ -16,7 +16,9 @@ import {
 import { EditorialRevealRow, ScrollPrintParallax } from "@/components/ScrollPrimitives";
 import { RollLabel } from "@/components/ui";
 import { siteConfig } from "@/data/site";
-import { VAULT_GHOST_DETAILS } from "@/data/catalog";
+import { VAULT_GHOST_DETAILS, ZENKAI_CATALOG } from "@/data/catalog";
+
+const RELEASED = ZENKAI_CATALOG.filter((app) => app.status === "Released");
 
 const inlineIcon = (src: string, key: string) => ({
   key,
@@ -35,11 +37,10 @@ const STUDIO_WORDS: readonly ScrollWordToken[] = [
   `${siteConfig.organizationName} is an independent studio from ${siteConfig.locationLabel}. We make Android games`,
   inlineIcon("/images/vault-ghost/app_icon_512.webp", "vg-icon"),
   inlineIcon("/images/stack-or-stop/app_icon_512.webp", "sos-icon"),
-  "that run fully offline, never show an ad, and keep your saves on your phone. Our manga reader",
-  inlineIcon("/images/manga/app_icon_512.webp", "manga-icon"),
-  "is in the works, and Frostpine Plow",
   inlineIcon("/images/frostpine-plow/app_icon_512.webp", "frostpine-icon"),
-  "a cozy snow-plowing game, is on its way.",
+  "that run fully offline, never show an ad, and keep your saves on your phone. For reading, there is Zen Manga",
+  inlineIcon("/images/manga/app_icon_512.webp", "manga-icon"),
+  "too. All four are out now on Uptodown.",
 ];
 
 const attr = (name: string, value: string, indent: string, close = ""): readonly CodeSegment[] => [
@@ -146,6 +147,24 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+        <div className="page-wrap mt-20 lg:mt-28">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-[1.5rem] ring-1 ring-[rgba(255,255,255,0.06)] sm:aspect-[21/9]">
+            <ScrollPrintParallax
+              fromY={-50}
+              toY={50}
+              className="absolute inset-0"
+              innerClassName="absolute inset-x-0 -top-[12%] h-[124%]"
+            >
+              <Image
+                src="/images/studio/studio-banner.webp"
+                alt="Zenkaimaster studio artwork"
+                fill
+                sizes="(max-width: 1600px) 92vw, 1470px"
+                className="object-cover"
+              />
+            </ScrollPrintParallax>
+          </div>
+        </div>
       </section>
 
       <GameChapters />
@@ -224,8 +243,8 @@ export default function HomePage() {
               Publisher details
             </h2>
             <p className="mt-5 max-w-[34ch] text-[16px] leading-relaxed text-[var(--muted)]">
-              For store reviewers and anyone checking who made what. These match our
-              Uptodown developer profile and the APK signing certificate.
+              Who makes these apps, and the signing certificate each one ships with. The copy
+              here and the copy on Uptodown are signed with the same certificate.
             </p>
           </div>
           <dl className="border-t border-[var(--line)] lg:col-span-8">
@@ -249,34 +268,41 @@ export default function HomePage() {
                     rel="noopener noreferrer"
                     className="editorial-link"
                   >
-                    <code className="code-token">{siteConfig.uptodownHandle}</code>
+                    {siteConfig.uptodownDisplayName}
                   </a>
                 ) : (
-                  <code className="code-token">{siteConfig.uptodownHandle}</code>
-                )}
+                  siteConfig.uptodownDisplayName
+                )}{" "}
+                <span className="text-[var(--muted)]">
+                  (<code className="code-token">{siteConfig.uptodownHandle}</code>)
+                </span>
               </dd>
             </div>
             <div className="grid grid-cols-1 gap-1 border-b border-[var(--line)] py-5 sm:grid-cols-3 sm:gap-6">
-              <dt className="text-[14px] text-[var(--muted)]">Package namespace</dt>
+              <dt className="text-[14px] text-[var(--muted)]">Package names</dt>
               <dd className="text-[16px] text-[var(--ink)] sm:col-span-2">
                 <code className="code-token">{siteConfig.packageNamespace}</code>
+                <span className="text-[var(--muted)]"> and </span>
+                <code className="code-token">com.frostpine.plow</code>
               </dd>
             </div>
-            <div className="grid grid-cols-1 gap-1 border-b border-[var(--line)] py-5 sm:grid-cols-3 sm:gap-6">
-              <dt className="text-[14px] text-[var(--muted)]">Signing certificate</dt>
-              <dd className="text-[15px] text-[var(--ink)] sm:col-span-2">
-                <code className="code-token">{VAULT_GHOST_DETAILS.keystoreOwner}</code>
-              </dd>
-            </div>
-            <div className="grid grid-cols-1 gap-1 border-b border-[var(--line)] py-5 sm:grid-cols-3 sm:gap-6">
-              <dt className="text-[14px] text-[var(--muted)]">Vault Ghost SHA-256</dt>
-              <dd className="flex flex-col items-start gap-3 sm:col-span-2">
-                <code className="code-token text-[13.5px] leading-relaxed text-[var(--ink)]">
-                  {VAULT_GHOST_DETAILS.sha256}
-                </code>
-                <CopyChecksumButton value={VAULT_GHOST_DETAILS.sha256} />
-              </dd>
-            </div>
+            {RELEASED.filter((app) => app.certSha256).map((app) => (
+              <div
+                key={app.id}
+                className="grid grid-cols-1 gap-1 border-b border-[var(--line)] py-5 sm:grid-cols-3 sm:gap-6"
+              >
+                <dt className="text-[14px] text-[var(--muted)]">
+                  <Link href={app.detailRoute ?? "/apps"} className="link-draw text-[var(--ink)]">
+                    {app.name}
+                  </Link>
+                  <span className="mt-0.5 block text-[12px]">Signing certificate SHA-256</span>
+                </dt>
+                <dd className="flex flex-col items-start gap-2 sm:col-span-2">
+                  <code className="code-token text-[13px] leading-relaxed text-[var(--ink)]">{app.certSha256}</code>
+                  <CopyChecksumButton value={app.certSha256 ?? ""} />
+                </dd>
+              </div>
+            ))}
             <div className="grid grid-cols-1 gap-1 border-b border-[var(--line)] py-5 sm:grid-cols-3 sm:gap-6">
               <dt className="text-[14px] text-[var(--muted)]">Contact</dt>
               <dd className="text-[16px] sm:col-span-2">

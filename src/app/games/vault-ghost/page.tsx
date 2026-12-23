@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Download, ExternalLink } from "lucide-react";
-import { CopyChecksumButton } from "@/components/CopyChecksumButton";
 import {
   LightSweep,
   Magnetic,
@@ -12,6 +11,7 @@ import {
 } from "@/components/Kinetic";
 import { PhoneStory, type StoryStep } from "@/components/PhoneStory";
 import { PlayableGame } from "@/components/PlayableGame";
+import { DownloadOptions, ReleaseDetails } from "@/components/ReleaseBlocks";
 import { IntroReveal, ScrollPrintParallax } from "@/components/ScrollPrimitives";
 import { RollLabel, getAppWorld } from "@/components/ui";
 import { GadgetRows, MilestoneTrack, SuitTrack, TierBar } from "@/components/VaultGhostSystems";
@@ -72,20 +72,6 @@ const TICKER = ["100 stages", "Daily Vault Heist", "Endless Vault", "5 Nyx suits
 export default function VaultGhostPage() {
   const vaultGhost = ZENKAI_CATALOG[0];
   const world = getAppWorld(vaultGhost.id);
-
-  const signatureRows = [
-    { label: "Package name", value: VAULT_GHOST_DETAILS.packageId },
-    {
-      label: "Release file",
-      value: `${VAULT_GHOST_DETAILS.apkFileName} (${VAULT_GHOST_DETAILS.apkSize})`,
-    },
-    {
-      label: "SDK range",
-      value: `minSdk ${VAULT_GHOST_DETAILS.minSdk} / targetSdk ${VAULT_GHOST_DETAILS.targetSdk}`,
-    },
-    { label: "Certificate owner", value: VAULT_GHOST_DETAILS.keystoreOwner },
-    { label: "SHA-1", value: VAULT_GHOST_DETAILS.sha1 },
-  ] as const;
 
   return (
     <div style={{ backgroundColor: world.bg }}>
@@ -161,7 +147,7 @@ export default function VaultGhostPage() {
                       rel="noopener noreferrer"
                       className="btn btn-ghost"
                     >
-                      <RollLabel>Uptodown</RollLabel>
+                      <RollLabel>Get it on Uptodown</RollLabel>
                       <ExternalLink size={15} aria-hidden="true" />
                     </a>
                   )}
@@ -423,48 +409,7 @@ export default function VaultGhostPage() {
         </div>
       </section>
 
-      <section id="verify" aria-labelledby="verify-title" className="scroll-mt-24 bg-[var(--bg)] py-[clamp(6rem,12vw,10rem)]">
-        <div className="page-wrap grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 id="verify-title" className="type-head text-[var(--ink)]">
-              Check before you install
-            </h2>
-            <p className="mt-5 max-w-[36ch] text-[16px] leading-relaxed text-[var(--muted)]">
-              Compare your download against the release keystore fingerprints. If the
-              SHA-256 doesn&apos;t match, don&apos;t install it, and tell us where you got it.
-            </p>
-            <Link href="/privacy" className="link-draw mt-6 inline-flex min-h-11 items-center text-[15px] text-[var(--ink)]">
-              Vault Ghost privacy details
-            </Link>
-          </div>
-          <div className="lg:col-span-8">
-            <dl className="border-t border-[var(--line)]">
-              {signatureRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="grid grid-cols-1 gap-1 border-b border-[var(--line)] py-5 sm:grid-cols-3 sm:gap-6"
-                >
-                  <dt className="text-[14px] text-[var(--muted)]">{row.label}</dt>
-                  <dd className="sm:col-span-2">
-                    <code className="code-token text-[14px] leading-relaxed text-[var(--ink)]">{row.value}</code>
-                  </dd>
-                </div>
-              ))}
-              <div className="grid grid-cols-1 gap-1 border-b border-[var(--line)] py-5 sm:grid-cols-3 sm:gap-6">
-                <dt className="text-[14px] text-[var(--muted)]">SHA-256</dt>
-                <dd className="flex flex-col items-start gap-3 sm:col-span-2">
-                  <code className="code-token text-[14px] leading-relaxed text-[var(--ink)]">
-                    {VAULT_GHOST_DETAILS.sha256}
-                  </code>
-                  <CopyChecksumButton value={VAULT_GHOST_DETAILS.sha256} />
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="get-title" className="relative isolate overflow-hidden">
+      <section id="download" aria-labelledby="get-title" className="relative isolate scroll-mt-20 overflow-hidden">
         <ScrollPrintParallax
           fromY={-60}
           toY={60}
@@ -479,31 +424,31 @@ export default function VaultGhostPage() {
             className="object-cover opacity-40 blur-[2px]"
           />
         </ScrollPrintParallax>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#0A0B0E_0%,rgba(7,17,28,0.6)_50%,#07111C_100%)]" />
-        <div className="page-wrap flex flex-col items-start py-[clamp(6rem,14vw,12rem)] lg:items-center lg:text-center">
-          <SplitText
-            as="h2"
-            id="get-title"
-            text={"Get\nVault Ghost"}
-            className="type-poster text-[clamp(4rem,12vw,11rem)] text-[var(--ink)]"
-          />
-          <p className="type-lead mt-8 max-w-[40ch] text-[var(--ink)]/80">
-            {VAULT_GHOST_DETAILS.priceModel}. Android 7.0 or newer.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3 lg:justify-center">
-            <Magnetic>
-              <a
-                href={siteConfig.vaultGhostApkPath}
-                download={VAULT_GHOST_DETAILS.apkFileName}
-                className="btn btn-primary"
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#07111C_0%,rgba(7,17,28,0.6)_45%,#07111C_100%)]" />
+        <div className="page-wrap py-[clamp(6rem,12vw,10rem)]">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-5">
+              <SplitText
+                as="h2"
+                id="get-title"
+                text={"Get\nVault Ghost"}
+                className="type-poster text-[clamp(3.5rem,8vw,7.5rem)] text-[var(--ink)]"
+              />
+              <p className="type-lead mt-8 max-w-[34ch] text-[var(--ink)]/80">
+                {VAULT_GHOST_DETAILS.priceModel}. Download the APK straight from here, or get
+                it from Uptodown. Same signed build either way.
+              </p>
+              <Link
+                href="/support#apk-faq"
+                className="link-draw mt-6 inline-flex min-h-11 items-center text-[15px] text-[var(--ink)]"
               >
-                <Download size={17} aria-hidden="true" />
-                <RollLabel>{`Download APK, ${VAULT_GHOST_DETAILS.apkSize}`}</RollLabel>
-              </a>
-            </Magnetic>
-            <Link href="/support#apk-faq" className="btn btn-ghost">
-              <RollLabel>How to install</RollLabel>
-            </Link>
+                How to install an APK
+              </Link>
+            </div>
+            <div className="lg:col-span-7">
+              <DownloadOptions app={vaultGhost} />
+              <ReleaseDetails app={vaultGhost} className="mt-10" />
+            </div>
           </div>
         </div>
       </section>

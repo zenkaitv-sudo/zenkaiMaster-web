@@ -1,26 +1,24 @@
 import Link from "next/link";
 import { ReplayIntroButton } from "@/components/ReplayIntroButton";
 import { ZenkaiLogoMark } from "@/components/ZenkaiLogo";
+import { ZENKAI_CATALOG } from "@/data/catalog";
 import { siteConfig } from "@/data/site";
 
 const FOOTER_GROUPS = [
   {
-    title: "Studio",
-    links: [
-      { href: "/", label: "Studio home" },
-      { href: "/games/vault-ghost", label: "Vault Ghost" },
-      { href: "/apps", label: "Catalog" },
-    ],
+    title: "Games & apps",
+    links: ZENKAI_CATALOG.map((app) => ({ href: app.detailRoute ?? "/apps", label: app.name })),
   },
   {
     title: "Help",
     links: [
+      { href: "/apps#downloads", label: "Downloads" },
       { href: "/support", label: "Support & contact" },
       { href: "/support#apk-faq", label: "APK install guide" },
       { href: "/privacy", label: "Privacy Policy" },
     ],
   },
-] as const;
+];
 
 // colophon closing every route with navigation, publisher identity, and an oversized wordmark
 export function SiteFooter() {
@@ -80,7 +78,7 @@ export function SiteFooter() {
               <p className="text-[13px] font-medium text-[var(--faint)]">Publisher</p>
               <dl className="mt-4 flex flex-col gap-3 text-[15px]">
                 <div>
-                  <dt className="text-[13px] text-[var(--muted)]">Uptodown handle</dt>
+                  <dt className="text-[13px] text-[var(--muted)]">On Uptodown</dt>
                   <dd className="mt-0.5">
                     {siteConfig.uptodownProfileUrl ? (
                       <a
@@ -89,7 +87,7 @@ export function SiteFooter() {
                         rel="noopener noreferrer"
                         className="editorial-link text-[var(--ink)]"
                       >
-                        <code className="code-token">{siteConfig.uptodownHandle}</code>
+                        {siteConfig.uptodownDisplayName}
                       </a>
                     ) : (
                       <code className="code-token text-[var(--ink)]">{siteConfig.uptodownHandle}</code>

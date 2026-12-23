@@ -37,14 +37,14 @@ const PERMISSION_ROWS = [
       "Optional haptic feedback during floor drops and checkpoints. 100% offline with zero network permission, zero ads, and zero in-app purchases; save state remains on device.",
   },
   {
-    name: "Manga (Zen Manga)",
+    name: "Zen Manga",
     packageId: "com.zenkaimaster.manga",
     permission: "android.permission.INTERNET",
     purpose:
       "Fetches manga chapters and metadata requested by the user. Library shelves, offline chapters, and reading streaks stay in local device AsyncStorage.",
   },
   {
-    name: "Frostpine Plow (coming soon)",
+    name: "Frostpine Plow",
     packageId: "com.frostpine.plow",
     permission: "android.permission.INTERNET, android.permission.VIBRATE",
     purpose:
@@ -108,8 +108,8 @@ export default function PrivacyPage() {
               <code className="code-token">{VAULT_GHOST_DETAILS.packageId}</code>),{" "}
               <strong>Stack or Stop</strong> (
               <code className="code-token">com.zenkaimaster.stackorstop</code>), and{" "}
-              <strong>Manga / Zen Manga</strong> (
-              <code className="code-token">com.zenkaimaster.manga</code>), and the upcoming{" "}
+              <strong>Zen Manga</strong> (
+              <code className="code-token">com.zenkaimaster.manga</code>), and{" "}
               <strong>Frostpine Plow</strong> (
               <code className="code-token">com.frostpine.plow</code>).
             </p>

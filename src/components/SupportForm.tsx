@@ -311,8 +311,11 @@ export function SupportForm() {
               <option value="Stack or Stop (com.zenkaimaster.stackorstop)">
                 Stack or Stop (com.zenkaimaster.stackorstop)
               </option>
-              <option value="Manga / Zen Manga (com.zenkaimaster.manga)">
-                Manga / Zen Manga (com.zenkaimaster.manga)
+              <option value="Frostpine Plow (com.frostpine.plow)">
+                Frostpine Plow (com.frostpine.plow)
+              </option>
+              <option value="Zen Manga (com.zenkaimaster.manga)">
+                Zen Manga (com.zenkaimaster.manga)
               </option>
               <option value="Uptodown Publisher Verification">
                 Uptodown Publisher Verification

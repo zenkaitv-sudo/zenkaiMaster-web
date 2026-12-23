@@ -25,7 +25,11 @@ export interface ZenkaiApp {
   readonly apkDownloadUrl?: string | null;
   /** browser build of the same game, served from public/play */
   readonly playUrl?: string | null;
-  readonly sha256?: string | null;
+  /** SHA-256 of the signing certificate inside the APK (what apksigner prints), not of the file */
+  readonly certSha256?: string | null;
+  readonly certOwner?: string | null;
+  /** SHA-256 of the APK file hosted on this site */
+  readonly fileSha256?: string | null;
   readonly uptodownUrl?: string | null;
   readonly permissions: readonly string[];
   readonly privacySummary: string;
@@ -185,7 +189,9 @@ export const ZENKAI_CATALOG: readonly ZenkaiApp[] = [
     apkSize: "542 KB",
     apkDownloadUrl: siteConfig.vaultGhostApkPath,
     playUrl: "/play/vault-ghost/index.html",
-    sha256: VAULT_GHOST_DETAILS.sha256,
+    certSha256: VAULT_GHOST_DETAILS.sha256,
+    certOwner: VAULT_GHOST_DETAILS.keystoreOwner,
+    fileSha256: "7d63e9cdc1002b8fa4fb446ad114f03b7350507fecdd16e3f57f22e2d559d234",
     uptodownUrl: siteConfig.vaultGhostUptodownUrl,
     permissions: ["android.permission.VIBRATE"],
     privacySummary: "100% offline. Zero ads, zero in-app purchases, zero tracking.",
@@ -258,13 +264,15 @@ export const ZENKAI_CATALOG: readonly ZenkaiApp[] = [
     apkSize: "2.8 MB",
     apkDownloadUrl: siteConfig.stackOrStopApkPath,
     playUrl: "/play/stack-or-stop/index.html",
-    sha256: "D3:FB:82:CD:74:BD:5D:DE:DF:46:F1:C6:78:A2:18:7C:46:58:3A:D5:94:3D:98:D0:C6:9E:60:A9:4B:F6:8D:B5",
+    certSha256: "D3:FB:82:CD:74:BD:5D:DE:DF:46:F1:C6:78:A2:18:7C:46:58:3A:D5:94:3D:98:D0:C6:9E:60:A9:4B:F6:8D:B5",
+    certOwner: "CN=Zenkaimaster, OU=Games, O=Zenkaimaster, L=India, ST=IN, C=IN",
+    fileSha256: "d67e3d40e1cbe4413a9d713f3e73742695baba4f9fb5b3583b9d17fed73051c0",
     uptodownUrl: siteConfig.stackOrStopUptodownUrl,
     permissions: ["android.permission.VIBRATE"],
     privacySummary: "100% offline. No internet permission, zero ads, zero in-app purchases, zero tracking.",
     summary:
       "One-thumb portrait stacking arcade game with a push-your-luck twist: drop sliding floors, earn width repairs on three consecutive Perfect drops, and decide every five floors whether to bank coins or push your multiplier up to 5x across 26 themed worlds, daily challenges, and 30 trophies.",
-    detailRoute: null,
+    detailRoute: "/games/stack-or-stop",
     icon: "/images/stack-or-stop/app_icon_512.webp",
     featureGraphic: "/images/stack-or-stop/feature_graphic_1024x500.webp",
     screenshots: [
@@ -334,23 +342,26 @@ export const ZENKAI_CATALOG: readonly ZenkaiApp[] = [
   },
   {
     id: "manga",
-    name: "Manga (Zen Manga)",
-    subtitle: "Dedicated Android Manga Reader",
+    name: "Zen Manga",
+    subtitle: "Manga Reader for Android",
     category: "Reading",
     packageId: "com.zenkaimaster.manga",
     version: "1.0",
-    platform: "Android (React Native)",
+    platform: "Android 7.0+",
     sdkRange: "minSdk 24 / targetSdk 36",
-    status: "In Development",
-    apkSize: null,
+    status: "Released",
+    apkSize: "70.5 MB",
+    // 70 MB is too large to keep in the site repository, so this one downloads from Uptodown
     apkDownloadUrl: null,
-    sha256: null,
+    certSha256: "9E:86:BA:1C:49:F2:CA:9C:3E:B5:87:F3:23:6A:E9:36:E4:07:FD:CA:56:CE:AA:27:61:F0:1E:CC:F6:C1:E8:7D",
+    certOwner: "CN=zenkai master, OU=zenkaimaster, O=zenkaimaster, L=unknown, ST=unknown, C=91",
+    fileSha256: null,
     uptodownUrl: siteConfig.mangaUptodownUrl,
     permissions: ["android.permission.INTERNET"],
     privacySummary: "Zero ad SDKs. Reading progress, library shelves, streaks, and offline chapters stay local on device.",
     summary:
       "Android manga discovery and reading application built with React Native and NativeWind, supporting dual catalog providers (MangaDex and Consumet), vertical scroll and paged reader modes, zoom and Data Saver image toggles, offline chapter downloads, and local streak statistics.",
-    detailRoute: null,
+    detailRoute: "/apps/zen-manga",
     icon: "/images/manga/app_icon_512.webp",
     featureGraphic: "/images/manga/feature_graphic_1024x500.webp",
     screenshots: [
@@ -398,17 +409,19 @@ export const ZENKAI_CATALOG: readonly ZenkaiApp[] = [
     version: "1.0",
     platform: "Android 8.0+ (landscape)",
     sdkRange: "minSdk 26 / targetSdk 37",
-    status: "Coming Soon",
-    apkSize: "2.3 MB",
-    apkDownloadUrl: null,
-    sha256: null,
+    status: "Released",
+    apkSize: "2.2 MB",
+    apkDownloadUrl: siteConfig.frostpinePlowApkPath,
+    certSha256: "CD:8C:B5:22:38:B0:BC:43:D4:83:D4:2B:C6:DB:34:4C:83:C0:1B:CC:8B:63:0E:7C:E9:6E:C8:AC:B4:8D:E1:50",
+    certOwner: "CN=Frostpine Plow",
+    fileSha256: "7425efda1170214339d0ac13d0a98714815cd762d5f3efbb80be7567ff8f3ffa",
     uptodownUrl: siteConfig.frostpinePlowUptodownUrl,
     permissions: ["android.permission.INTERNET", "android.permission.VIBRATE"],
     privacySummary:
       "Plays fully offline from files inside the app. No ads, no in-app purchases, no account and no data collection; progress stays on the device.",
     summary:
       "Cozy 3D snow-plowing game across 20 towns in one open world. Drive a red plow truck, clear snowy streets and chain drift combos, then park, explore on foot in third- or first-person view, and bargain with villagers over everyday chores through day, night and seven kinds of weather.",
-    detailRoute: null,
+    detailRoute: "/games/frostpine-plow",
     icon: "/images/frostpine-plow/app_icon_512.webp",
     featureGraphic: "/images/frostpine-plow/feature_graphic.svg",
     screenshots: [],

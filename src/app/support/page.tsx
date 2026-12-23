@@ -5,7 +5,6 @@ import { SplitText } from "@/components/Kinetic";
 import { IntroReveal } from "@/components/ScrollPrimitives";
 import { SupportForm } from "@/components/SupportForm";
 import { siteConfig } from "@/data/site";
-import { VAULT_GHOST_DETAILS } from "@/data/catalog";
 
 export const metadata: Metadata = {
   title: "Support & Android APK FAQ",
@@ -15,12 +14,13 @@ export const metadata: Metadata = {
 
 const FAQ_ITEMS = [
   {
-    question: "How do I install Vault Ghost or Stack or Stop APK on Android?",
-    answer: `Download ${VAULT_GHOST_DETAILS.apkFileName} (${VAULT_GHOST_DETAILS.apkSize}) or StackOrStop-v1.0.1-release.apk (2.8 MB) directly from the catalog page. On Android 8.0 and newer, tap the APK file and allow "Install unknown apps" for your browser or file manager when prompted. Both games run 100% offline in portrait mode.`,
+    question: "How do I install one of the games from an APK?",
+    answer: `Download the APK from the game's page or the Downloads list in the catalog. Tap the file and, when Android asks, allow "Install unknown apps" for your browser or file manager. Prefer a store? Every release is also on Uptodown, published by ${siteConfig.uptodownDisplayName}, and the Uptodown app can keep it updated for you.`,
   },
   {
-    question: "How can I verify that an APK build is genuinely signed by Zenkaimaster?",
-    answer: `Check the package ID (${VAULT_GHOST_DETAILS.packageId}) and compare the release certificate SHA-256 fingerprint (${VAULT_GHOST_DETAILS.sha256}) against the signature details printed on our Vault Ghost release page.`,
+    question: "Is the APK here the same as the one on Uptodown?",
+    answer:
+      "Yes. Both are the same signed release build. Each game page lists the APK's signing certificate SHA-256 and the file's own SHA-256 if you want to compare.",
   },
   {
     question: "Where is my Vault Ghost save progress stored, and how do I reset it?",
@@ -67,7 +67,7 @@ export default function SupportPage() {
                       rel="noopener noreferrer"
                       className="editorial-link"
                     >
-                      <code className="code-token">{siteConfig.uptodownHandle}</code>
+                      {siteConfig.uptodownDisplayName}
                     </a>
                   ) : (
                     <code className="code-token">{siteConfig.uptodownHandle}</code>

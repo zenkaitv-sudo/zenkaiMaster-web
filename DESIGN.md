@@ -35,8 +35,15 @@ A game studio site, not a SaaS page. The site continues straight out of the crim
 - **GameChapters:** full-screen panels that pin (`stack:` variant, ≥1024px wide and ≥720px tall); each is scaled to 0.9, rounded and dimmed as the next slides over it. Art and phones parallax at different speeds.
 - **PhoneStory:** copy blocks scroll past a pinned phone whose screen follows the block in view; tap to zoom.
 - **TypedCode:** manifest excerpt types itself out once in view.
-- **Micro-interactions:** `RollLabel` (text rolls up on hover), `.link-draw` (underline draws in), `Magnetic` buttons, cursor labels via `data-cursor="Open"` on `StudioCursor`, header that tucks away on scroll down.
+- **Micro-interactions:** `RollLabel` (text rolls up on hover), `.link-draw` (underline draws in), `Magnetic` buttons, header that tucks away on scroll down.
+- **Hover language:** the system cursor is left alone everywhere; only media tagged `data-cursor="Explore|Play|Zoom"` swaps it for a labelled ink bubble (`StudioCursor`). Catalog rows and download cards flood with the release's accent colour from the bottom and flip their text to ink-black; the catalog's trailing art preview tilts with pointer velocity and flips sides near the right edge. The header's Games menu previews each release's art in its own colour world.
 - Reduced motion: markup never branches on the preference (no hydration mismatch); `MotionConfig reducedMotion="user"` drops transforms, sticky stacking keeps working without the scale, marquees and auto-cycling stop, the route curtain is hidden.
+
+## Release pages and downloads
+
+- Every release has a page: Vault Ghost keeps its hand-built `/games/vault-ghost`; the rest render `ReleasePage` from catalog and world data at `/games/[slug]` (games) and `/apps/[slug]` (readers).
+- Each page closes with `DownloadOptions` (the APK hosted in `public/downloads` and the Uptodown listing) and `ReleaseDetails`. Fingerprints are labelled precisely: "Signing certificate SHA-256" is the certificate inside the APK (what `apksigner` prints, identical on Uptodown), "APK file SHA-256" is the hash of the hosted file.
+- Uptodown listings and the developer profile live in `src/data/site.ts`. Zen Manga (70 MB) is Uptodown-only to keep large binaries out of the repository.
 
 ## Playable builds and release art
 

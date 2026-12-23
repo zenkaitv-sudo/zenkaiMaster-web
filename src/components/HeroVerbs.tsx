@@ -154,7 +154,6 @@ export function HeroVerbs() {
                       <Link
                         href={getAppDestination(app)}
                         tabIndex={-1}
-                        data-cursor="Open"
                         onPointerEnter={() => {
                           setActiveIdx(idx);
                           setHeld(true);
@@ -239,7 +238,7 @@ export function HeroVerbs() {
                     href={getAppDestination(activeApp)}
                     className="link-draw mt-3 inline-flex min-h-11 items-center text-[14px] font-medium text-[var(--ink)]"
                   >
-                    {activeApp.detailRoute ? "Open the game page" : "See screens and specs"}
+                    {activeApp.category === "Games" ? "Open the game page" : "Open the app page"}
                   </Link>
                 </motion.div>
               </AnimatePresence>

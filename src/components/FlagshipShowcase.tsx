@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const PREVIEW_NOTES: Record<string, string> = {
   "vault-ghost": "The full game, the same build as the APK. Press play and try the first vault.",
   "stack-or-stop": "The full game, the same build as the APK. Press play and see how high you get.",
-  manga: "Flip through real screens from the in-development reader.",
+  manga: "Flip through real screens from Zen Manga, captured on a phone.",
 };
 
 const EASE_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -109,7 +109,7 @@ export function FlagshipShowcase() {
               href={getAppDestination(activeApp)}
               className="link-draw mt-4 inline-flex min-h-11 items-center text-[15px] font-medium text-[var(--ink)]"
             >
-              {activeApp.detailRoute ? `Go to ${activeApp.name}` : `${activeApp.name} screens and specs`}
+              {`Go to ${activeApp.name}`}
             </Link>
           </motion.div>
         </AnimatePresence>

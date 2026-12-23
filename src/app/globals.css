@@ -521,6 +521,12 @@ body {
   }
 }
 
+/* the cursor bubble replaces the system cursor only over media that carries a data-cursor label */
+.has-cursor-bubble [data-cursor],
+.has-cursor-bubble [data-cursor] * {
+  cursor: none;
+}
+
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;

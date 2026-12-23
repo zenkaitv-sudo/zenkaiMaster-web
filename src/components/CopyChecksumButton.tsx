@@ -8,11 +8,8 @@ interface CopyChecksumButtonProps {
   readonly label?: string;
 }
 
-// accessible clipboard copy button with polite status announcement for apk fingerprints
-export function CopyChecksumButton({
-  value,
-  label = "Copy SHA-256",
-}: CopyChecksumButtonProps) {
+// accessible clipboard copy button for fingerprints and checksums, with a polite status announcement
+export function CopyChecksumButton({ value, label = "Copy" }: CopyChecksumButtonProps) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   const handleCopy = async () => {
@@ -30,21 +27,17 @@ export function CopyChecksumButton({
       <button
         type="button"
         onClick={handleCopy}
-        className="press-target inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[rgba(245,244,239,0.03)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--ink)] hover:border-[rgba(245,244,239,0.32)] hover:bg-[rgba(245,244,239,0.07)]"
+        className="press-target inline-flex min-h-9 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[rgba(245,244,239,0.03)] px-3 py-1 text-[12px] font-semibold text-[var(--ink)] hover:border-[rgba(245,244,239,0.4)] hover:bg-[rgba(245,244,239,0.08)]"
       >
         {status === "copied" ? (
-          <Check size={14} className="text-[var(--success)]" aria-hidden="true" />
+          <Check size={13} className="text-[var(--success)]" aria-hidden="true" />
         ) : (
-          <Copy size={14} aria-hidden="true" />
+          <Copy size={13} aria-hidden="true" />
         )}
         <span>{status === "copied" ? "Copied" : label}</span>
       </button>
       <span role="status" aria-live="polite" className="visually-hidden">
-        {status === "copied"
-          ? "SHA-256 checksum copied to clipboard."
-          : status === "failed"
-            ? "Could not copy SHA-256 checksum."
-            : ""}
+        {status === "copied" ? "Copied to clipboard." : status === "failed" ? "Could not copy." : ""}
       </span>
     </div>
   );

@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CatalogDirectory } from "@/components/CatalogDirectory";
 import { SplitText } from "@/components/Kinetic";
@@ -8,10 +7,10 @@ import { siteConfig } from "@/data/site";
 export const metadata: Metadata = {
   title: "Catalog: Games & Reading",
   description:
-    "Browse Zenkaimaster Android releases and active projects including Vault Ghost, Stack or Stop, Manga (Zen Manga) and the upcoming Frostpine Plow.",
+    "Browse Zenkaimaster Android releases: Vault Ghost, Stack or Stop, Frostpine Plow and Zen Manga. Download the APKs here or get them on Uptodown.",
 };
 
-// catalog index: poster title, release list, downloads, and spec dialogs
+// catalog index: poster title, release list linking to each release page, and downloads
 export default function AppsPage() {
   return (
     <section className="pb-[clamp(6rem,12vw,10rem)]">
@@ -25,18 +24,14 @@ export default function AppsPage() {
           />
           <IntroReveal delay={0.25} className="lg:col-span-4 lg:pb-4">
             <p className="text-[16px] leading-relaxed text-[var(--muted)]">
-              Everything {siteConfig.organizationName} has shipped or is building, with
-              exact package IDs, SDK targets and honest release status.
+              Everything {siteConfig.organizationName} has shipped, with package names,
+              versions and download links for this site and Uptodown.
             </p>
           </IntroReveal>
         </div>
 
         <div className="mt-14 lg:mt-20">
-          <Suspense
-            fallback={<p className="py-10 text-[15px] text-[var(--muted)]">Loading releases...</p>}
-          >
-            <CatalogDirectory />
-          </Suspense>
+          <CatalogDirectory />
         </div>
       </div>
     </section>

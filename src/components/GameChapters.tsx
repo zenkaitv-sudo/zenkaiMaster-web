@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { Download } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import { Magnetic } from "@/components/Kinetic";
 import { Snowfall } from "@/components/Snowfall";
 import { RollLabel, StatusText, getAppDestination, getAppWorld } from "@/components/ui";
@@ -139,13 +139,7 @@ function Chapter({ app, index, total, progress, stackMode }: ChapterProps) {
                       href={destination}
                       className="btn btn-light"
                     >
-                      <RollLabel>
-                        {app.detailRoute
-                          ? `Explore ${app.name}`
-                          : app.screenshots.length > 0
-                            ? "Screens and specs"
-                            : "See the details"}
-                      </RollLabel>
+                      <RollLabel>{`Explore ${app.name}`}</RollLabel>
                     </Link>
                   </Magnetic>
                   {app.apkDownloadUrl && (
@@ -154,16 +148,12 @@ function Chapter({ app, index, total, progress, stackMode }: ChapterProps) {
                       <RollLabel>{`APK ${app.apkSize ?? ""}`.trim()}</RollLabel>
                     </a>
                   )}
-                  {app.status === "Coming Soon" &&
-                    (app.uptodownUrl ? (
-                      <a href={app.uptodownUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                        <RollLabel>Get it on Uptodown</RollLabel>
-                      </a>
-                    ) : (
-                      <span className="inline-flex min-h-[3.25rem] items-center px-2 text-[14px] text-[var(--muted)]">
-                        Coming soon to Uptodown
-                      </span>
-                    ))}
+                  {app.uptodownUrl && (
+                    <a href={app.uptodownUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                      <RollLabel>Uptodown</RollLabel>
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -171,7 +161,7 @@ function Chapter({ app, index, total, progress, stackMode }: ChapterProps) {
                 href={destination}
                 tabIndex={-1}
                 aria-hidden="true"
-                data-cursor={app.detailRoute ? "Explore" : "Open"}
+                data-cursor="Explore"
                 className="relative block stack:col-span-7 stack:col-start-6"
               >
                 <motion.div

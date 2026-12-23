@@ -1,4 +1,4 @@
-import type { ReleaseStatus, ZenkaiApp } from "@/data/catalog";
+import { ZENKAI_CATALOG, type ReleaseStatus, type ZenkaiApp } from "@/data/catalog";
 import { cn } from "@/lib/utils";
 
 export interface AppFact {
@@ -27,6 +27,12 @@ export interface AppWorld {
   readonly controls?: readonly string[];
   readonly tags?: readonly AppTagGroup[];
   readonly snow?: boolean;
+  /** scroll story on the release page, one step per capture */
+  readonly story?: readonly { readonly title: string; readonly body: string; readonly shotIndex: number }[];
+  /** words for the release page ticker */
+  readonly ticker?: readonly string[];
+  /** wide art behind the closing download band */
+  readonly bandArt?: string;
 }
 
 // colour worlds and short copy per release, kept beside the catalog facts they summarise
@@ -86,6 +92,40 @@ export const APP_WORLDS: Record<string, AppWorld> = {
         items: ["Reach height 20", "5 perfect drops in a row", "150 coins in one run", "Hit the x4 multiplier"],
       },
     ],
+    story: [
+      {
+        title: "Your tower, today",
+        body: "The home screen shows today's challenge, your best height, coins and trophies, dressed in whichever world is up. Here, Cat Town.",
+        shotIndex: 0,
+      },
+      {
+        title: "One tap, one floor",
+        body: "A floor slides across; tap to drop it. Only the part that lands stays, so line it up. Three perfect drops in a row repair the tower.",
+        shotIndex: 1,
+      },
+      {
+        title: "Stop, or keep going?",
+        body: "Every 5 floors: collect and finish to bank your coins, or keep building to push the multiplier up to x5. Miss before you collect and those coins are gone.",
+        shotIndex: 2,
+      },
+      {
+        title: "A new goal every day",
+        body: "Daily challenges like height 20 or five perfects in a row, the same for every player, with bonus coins and a streak to keep.",
+        shotIndex: 3,
+      },
+      {
+        title: "30 trophies",
+        body: "From your first 5 floors to a 100-floor Century Tower. Every trophy pays coins, with progress bars and lifetime stats.",
+        shotIndex: 5,
+      },
+      {
+        title: "26 worlds",
+        body: "From the Midnight city to Mushroom Forest, each with its own floors, sky and drifting effects. Let them shuffle, or unlock a favourite with coins.",
+        shotIndex: 6,
+      },
+    ],
+    ticker: ["26 worlds", "One tap", "Perfect drops", "Collect or keep building", "x5 multiplier", "30 trophies", "Daily challenge"],
+    bandArt: "/images/stack-or-stop/feature_graphic_1024x500.webp",
   },
   manga: {
     bg: "#140B2E",
@@ -98,8 +138,36 @@ export const APP_WORLDS: Record<string, AppWorld> = {
     facts: [
       { label: "Modes", value: "Scroll & page" },
       { label: "Sources", value: "2" },
-      { label: "Build", value: "v1.0 dev" },
+      { label: "Android", value: "7.0+" },
     ],
+    story: [
+      {
+        title: "Find something to read",
+        body: "A home feed with genre filters, a Surprise Me pick and the latest updates.",
+        shotIndex: 0,
+      },
+      {
+        title: "Pick it up",
+        body: "Every title has its synopsis and chapter list, a source server switch, and a one-tap bookmark into your library.",
+        shotIndex: 1,
+      },
+      {
+        title: "Read your way",
+        body: "Vertical scroll or page by page, with zoom, a Data Saver mode, and chapters you can download for offline reading.",
+        shotIndex: 2,
+      },
+      {
+        title: "Search everything",
+        body: "Live catalog search with status filters and sorting.",
+        shotIndex: 3,
+      },
+    ],
+    tags: [
+      { title: "Library shelves", items: ["Reading", "Plan to Read", "Completed"] },
+      { title: "Reader", items: ["Vertical scroll", "Page flip", "Zoom", "Data Saver", "Offline chapters", "Safe Mode"] },
+    ],
+    ticker: ["Vertical scroll", "Page by page", "Offline chapters", "Reading streaks", "Data Saver", "Safe Mode", "Two sources"],
+    bandArt: "/images/manga/featured_image_1024x500.webp",
   },
   "frostpine-plow": {
     bg: "#0B1422",
@@ -121,6 +189,8 @@ export const APP_WORLDS: Record<string, AppWorld> = {
       { title: "Errands", items: ["Groceries", "Firewood", "Parcels", "Rides", "Clearing drifts"] },
     ],
     snow: true,
+    ticker: ["20 towns", "Drift combos", "Aurora nights", "Blizzards", "Explore on foot", "Salt spreader", "Race", "Endless"],
+    bandArt: "/images/frostpine-plow/feature_graphic.svg",
   },
 };
 
@@ -129,7 +199,11 @@ export function getAppWorld(id: string): AppWorld {
 }
 
 export function getAppDestination(app: ZenkaiApp): string {
-  return app.detailRoute ?? `/apps?inspect=${encodeURIComponent(app.id)}`;
+  return app.detailRoute ?? "/apps";
+}
+
+export function getAppByRoute(route: string): ZenkaiApp | undefined {
+  return ZENKAI_CATALOG.find((app) => app.detailRoute === route);
 }
 
 interface RollLabelProps {
